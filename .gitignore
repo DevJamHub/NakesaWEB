@@ -1,9 +1,29 @@
 # Local secrets — never commit
 .env
 .env.*
+!.env.example
+
+# Kata sandi akun dummy di Supabase (dibuat acak, hanya untuk tim)
+/supabase/*.local.md
 
 # OS / tooling
 .DS_Store
+*.log
+.claude/settings.local.json
+
+# Dependensi, hasil build, dan file rilis. Ditulis dengan garis miring di depan supaya js/vendor/ (pustaka QR) tetap ikut.
+node_modules/
+/vendor/
+/laravel/vendor/
+.venv/
+__pycache__/
+/dist/
+/build/
+.next/
+.expo/
+*.apk
+*.aab
+*.ipa
 
 # Data yang tersimpan saat aplikasi dipakai (akun, pasien, …). Data awal ada di app/data/contoh/.
 /data/

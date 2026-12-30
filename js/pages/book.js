@@ -3,9 +3,10 @@
 import { api } from '../api.js';
 import { IS_DEV } from '../errors.js';
 import { DAYS, escapeHtml, formatDate, rupiah, shortTime, waLink } from '../format.js';
-import { professionOf, titledName } from '../professions.js';
+import { icon } from '../icons.js';
+import { practitionerLine, professionOf } from '../professions.js';
 import {
-  addDaysISO, isDayOver, isWithinHours, markTaken, slotsOn, toMinutes, wibClock,
+  addDaysISO, firstOpenDate, isDayOver, isWithinHours, markTaken, slotsOn, toMinutes, weekdayOf, wibClock,
 } from '../booking-slots.js';
 
 const slug = new URLSearchParams(location.search).get('p');
@@ -21,7 +22,7 @@ function showPage() {
 
 function notFound(message) {
   document.getElementById('loader').innerHTML =
-    `<div class="card empty-state"><p class="empty-icon" aria-hidden="true">🔍</p><p>${escapeHtml(message)}</p></div>`;
+    `<div class="card empty-state"><p class="empty-icon">${icon('search')}</p><p>${escapeHtml(message)}</p></div>`;
 }
 
 let practice = null;
@@ -48,20 +49,28 @@ function render(p) {
   const profession = professionOf(p.profession);
   document.title = `Booking ${p.name}`;
 
-  document.getElementById('practice-icon').textContent = profession.icon;
   document.getElementById('practice-name').textContent = p.name;
-  document.getElementById('practitioner').textContent =
-    [titledName(p.practitioner ?? '', p.profession), p.specialty ? `${profession.label} ${p.specialty}` : profession.label]
-      .filter(Boolean).join(' · ');
-  document.getElementById('address').textContent = p.address ? `📍 ${p.address}` : '';
+  document.getElementById('practitioner').textContent = practitionerLine(p.practitioner, p.profession, p.specialty);
+  const sip = document.getElementById('sip');
+  sip.textContent = `SIP ${p.sip_number}`;
+  sip.hidden = !p.sip_number;
+  document.getElementById('address').textContent = p.address ?? '';
 
   const pill = document.getElementById('open-pill');
   pill.innerHTML = `<span class="live-dot" aria-hidden="true"></span>${p.is_open ? 'Sedang buka' : 'Sedang tutup'}`;
   pill.classList.toggle('is-open', p.is_open);
 
+  const closed = p.closures ?? [];
+  const todaySessions = p.hours.filter((h) => h.day === weekdayOf(todayISO()));
+  document.getElementById('today-hours').textContent = closed.some((c) => c.date === todayISO())
+    ? 'Hari ini libur'
+    : todaySessions.length ? `Hari ini ${todaySessions.map((h) => `${shortTime(h.opens)}–${shortTime(h.closes)}`).join(' dan ')}` : '';
+  document.getElementById('closures').textContent = closed.length
+    ? `Libur: ${closed.map((c) => `${formatDate(c.date, { day: 'numeric', month: 'long' })}${c.note ? ` (${c.note})` : ''}`).join(', ')}.` : '';
+
   // Schedule, Monday first
   const openDays = new Set(p.hours.map((h) => h.day));
-  const todayDow = new Date().getDay();
+  const todayDow = weekdayOf(todayISO());
   document.getElementById('hours').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((day) => {
     const sessions = p.hours.filter((h) => h.day === day).map((h) => `${h.opens}–${h.closes}`);
     return `<tr class="${day === todayDow ? 'is-today' : ''}"><td>${DAYS[day]}</td>
@@ -84,10 +93,6 @@ function render(p) {
 }
 
 // Function declarations, not const: render() is called above, before this part of the module runs.
-function dayOf(iso) {
-  return new Date(`${iso}T00:00:00`).getDay();
-}
-
 // Times follow WIB, like the server, whatever time zone the patient's phone uses.
 function nowMinutes() {
   return wibClock().minutes;
@@ -140,15 +145,17 @@ function setUpForm(p, profession, openDays) {
     : profession.services.map((name) => ({ name, price: null }));
   document.getElementById('services').innerHTML = services.map((s, i) => `
     <label class="choice"><input type="radio" name="p_service" value="${escapeHtml(s.name)}" ${i === 0 ? 'checked' : ''}>
-    <span>${escapeHtml(s.name)}${s.price === null || s.price === undefined ? '' : ` · <small class="text-xs font-normal text-muted">${rupiah(s.price)}</small>`}</span></label>`).join('');
+    <span>${escapeHtml(s.name)}${s.price === null || s.price === undefined ? '' : ` <small class="text-[13px] font-medium opacity-80">${rupiah(s.price)}</small>`}</span></label>`).join('');
 
   form.p_date.min = todayISO();
   form.p_date.max = todayISO(60);
-  form.p_date.value = firstOpenDay(p.hours, openDays);
+  form.p_date.value = firstOpenDate(p.hours, p.closures ?? [], wibClock());
 
-  const dayIsClosed = (iso) => openDays.size > 0 && !openDays.has(dayOf(iso));
+  // Tanggal libur praktik mengalahkan jadwal mingguan.
+  const dayOff = (iso) => (p.closures ?? []).find((c) => c.date === iso);
+  const dayIsClosed = (iso) => Boolean(dayOff(iso)) || (openDays.size > 0 && !openDays.has(weekdayOf(iso)));
   // Today, after the last session has ended, nobody can be seen anymore.
-  const dayIsOver = (iso) => iso === todayISO() && isDayOver(p.hours, dayOf(iso), nowMinutes());
+  const dayIsOver = (iso) => iso === todayISO() && isDayOver(p.hours, weekdayOf(iso), nowMinutes());
 
   // Time choices follow the sessions of the chosen day (every 30 minutes).
   const renderTimes = () => {
@@ -167,13 +174,13 @@ function setUpForm(p, profession, openDays) {
       return;
     }
     const previous = form.querySelector('input[name="p_time"]:checked')?.value ?? '';
-    const local = slotsOn(p.hours, dayOf(iso), { now: iso === todayISO() ? nowMinutes() : null });
+    const local = slotsOn(p.hours, weekdayOf(iso), { now: iso === todayISO() ? nowMinutes() : null });
     const sessions = markTaken(local, freeSlotsCache.get(iso) ?? null);
     timeSlots.innerHTML = `
-      <div class="choices">${timeChoice('', '🕒 Kapan saja (ikut antrean)')}</div>
+      <div class="choices">${timeChoice('', 'Kapan saja, ikut antrean')}</div>
       ${sessions.filter((s) => s.slots.length).map((s) => `
         <div class="grid gap-2" role="group" aria-label="${s.label}, ${shortTime(s.opens)} sampai ${shortTime(s.closes)}">
-          <p class="text-sm font-semibold text-muted">${s.label} · ${shortTime(s.opens)}–${shortTime(s.closes)}</p>
+          <p class="text-sm font-semibold text-muted">${s.label}, ${shortTime(s.opens)}–${shortTime(s.closes)}</p>
           <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
             ${s.slots.map((slot) => timeChoice(slot.time, shortTime(slot.time),
               { past: slot.past, taken: slot.taken, wide: true })).join('')}
@@ -204,9 +211,11 @@ function setUpForm(p, profession, openDays) {
 
   const checkDate = () => {
     const iso = form.p_date.value;
-    if (iso && dayIsClosed(iso)) dateHint.textContent = `⚠️ Praktik tutup hari ${DAYS[dayOf(iso)]}. Pilih hari lain.`;
-    else if (iso && dayIsOver(iso)) dateHint.textContent = '⚠️ Jam praktik hari ini sudah selesai. Pilih hari lain.';
+    if (iso && dayOff(iso)) dateHint.textContent = `Praktik libur pada tanggal ini${dayOff(iso).note ? ` (${dayOff(iso).note})` : ''}. Pilih tanggal lain.`;
+    else if (iso && dayIsClosed(iso)) dateHint.textContent = `Praktik tutup hari ${DAYS[weekdayOf(iso)]}. Pilih hari lain.`;
+    else if (iso && dayIsOver(iso)) dateHint.textContent = 'Jam praktik hari ini sudah selesai. Pilih hari lain.';
     else dateHint.textContent = '';
+    dateHint.classList.toggle('!text-red', Boolean(dateHint.textContent));
     renderTimes();
     if (iso && !dayIsClosed(iso) && !dayIsOver(iso)) refreshFreeSlots(iso);
   };
@@ -229,7 +238,7 @@ function setUpForm(p, profession, openDays) {
     else if (!values.p_date) problem = 'Pilih tanggal.';
     else if (dayIsClosed(values.p_date)) problem = 'Praktik tutup pada hari itu. Pilih hari lain.';
     else if (dayIsOver(values.p_date)) problem = 'Jam praktik hari ini sudah selesai. Pilih hari lain.';
-    else if (time && hasSchedule && !isWithinHours(p.hours, dayOf(values.p_date), time)) {
+    else if (time && hasSchedule && !isWithinHours(p.hours, weekdayOf(values.p_date), time)) {
       problem = 'Jam yang dipilih di luar jam praktik. Pilih jam lain.';
     } else if (time && isToday && toMinutes(time) <= nowMinutes()) {
       problem = 'Jam yang dipilih sudah lewat. Pilih jam lain.';
@@ -259,7 +268,7 @@ function setUpForm(p, profession, openDays) {
         ?? 'Booking gagal dikirim. Periksa koneksi internet lalu coba lagi.';
       errorBox.hidden = false;
       submit.disabled = false;
-      submit.textContent = 'Kirim Booking';
+      submit.textContent = 'Kirim booking';
       // Someone else was quicker: show which times are still free.
       if (error.code === 'slot_taken') refreshFreeSlots(values.p_date);
       return;
@@ -284,7 +293,7 @@ function setUpForm(p, profession, openDays) {
       values.p_service ? `Layanan: ${values.p_service}` : '',
       `Jadwal: ${when}`,
       complaint ? `Keluhan: ${complaint}` : '',
-      'Mohon konfirmasinya. Terima kasih 🙏',
+      'Mohon konfirmasinya. Terima kasih.',
     ].filter(Boolean).join('\n');
     const chat = waLink(p.phone, message);
     document.getElementById('success-text').textContent =
@@ -305,16 +314,4 @@ function setUpForm(p, profession, openDays) {
       window.location.href = chat;
     }, 1000);
   });
-}
-
-/** Today, or the next day the practice is open (when a schedule exists). Skips today once its sessions are over. */
-function firstOpenDay(hours, openDays) {
-  for (let i = 0; i <= 7; i++) {
-    const iso = todayISO(i);
-    if (!openDays.size) return iso;
-    if (!openDays.has(dayOf(iso))) continue;
-    if (i === 0 && isDayOver(hours, dayOf(iso), nowMinutes())) continue;
-    return iso;
-  }
-  return todayISO();
 }

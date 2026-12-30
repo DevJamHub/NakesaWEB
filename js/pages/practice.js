@@ -1,8 +1,9 @@
 // Praktik: open/closed, weekly hours, online booking, practice details and the
 // practice's page in the Nakesa Patient app.
 import { PAGES } from '../config.js';
-import { api, updateRow } from '../db.js';
-import { DAYS, escapeHtml } from '../format.js';
+import { api, deleteRow, insertRow, updateRow } from '../db.js';
+import { DAYS, escapeHtml, formatDate, todayISO } from '../format.js';
+import { icon } from '../icons.js';
 import { loadServices, offeredServices, phonePreviewHtml } from '../patient-preview.js';
 import { bookingLink } from '../practice-utils.js';
 import { PROFESSIONS, professionOf } from '../professions.js';
@@ -17,7 +18,7 @@ let { user, profile, practice } = await startPage('practice');
 /* ---------- Open / closed ---------- */
 const openToggle = document.getElementById('open-toggle');
 const showOpen = (isOpen) => {
-  document.getElementById('status-title').textContent = isOpen ? '🟢 Praktik BUKA' : '🔴 Praktik TUTUP';
+  document.getElementById('status-title').textContent = isOpen ? 'Praktik buka' : 'Praktik tutup';
 };
 openToggle.checked = practice.is_open;
 showOpen(practice.is_open);
@@ -94,8 +95,8 @@ days.innerHTML = WEEK.map((day) => `
     </label>
     <div class="stack-sm sessions"></div>
     <div class="row day-tools" hidden>
-      <button type="button" class="btn btn-ghost btn-small add-session">＋ Tambah sesi</button>
-      <button type="button" class="btn btn-ghost btn-small copy-day" aria-haspopup="dialog">📋 Salin ke hari lain</button>
+      <button type="button" class="btn btn-ghost btn-small add-session">${icon('plus')} Tambah sesi</button>
+      <button type="button" class="btn btn-ghost btn-small copy-day" aria-haspopup="dialog">${icon('copy')} Salin ke hari lain</button>
     </div>
   </div>`).join('');
 
@@ -105,7 +106,7 @@ function sessionHtml(opens = '08:00', closes = '12:00') {
       <input class="input" type="time" value="${opens}" aria-label="Jam buka">
       <span aria-hidden="true">–</span>
       <input class="input" type="time" value="${closes}" aria-label="Jam tutup">
-      <button type="button" class="session-remove" aria-label="Hapus sesi">✕</button>
+      <button type="button" class="session-remove" aria-label="Hapus sesi">${icon('x')}</button>
     </div>`;
 }
 
@@ -170,7 +171,7 @@ function openCopyDay(source) {
         </div>
       </div>
       <button type="button" class="btn btn-ghost btn-small justify-self-start" id="copy-weekdays">Pilih Senin–Jumat</button>`,
-    footer: '<button type="button" class="btn btn-primary btn-big" id="copy-apply">Salin Jadwal</button>',
+    footer: '<button type="button" class="btn btn-primary btn-big" id="copy-apply">Salin jadwal</button>',
   });
   const boxes = [...popup.querySelectorAll('#copy-days input')];
   popup.querySelector('#copy-weekdays').addEventListener('click', () => {
@@ -187,7 +188,7 @@ function openCopyDay(source) {
     }
     setDirty(true);
     closeDialog(popup);
-    toast(`Jadwal ${DAYS[from]} disalin ke ${targets.length} hari. Tekan “Simpan Jadwal”.`);
+    toast(`Jadwal ${DAYS[from]} disalin ke ${targets.length} hari. Tekan “Simpan jadwal”.`);
   });
 }
 
@@ -218,6 +219,59 @@ document.getElementById('save-hours').addEventListener('click', async (event) =>
   }
 });
 
+/* ---------- Tanggal libur ---------- */
+const closureForm = document.getElementById('closure-form');
+const closureError = document.getElementById('closure-error');
+const closureList = document.getElementById('closure-list');
+let closures = await api('practice_closures.php').catch(() => []);
+closureForm.closed_on.min = todayISO();
+
+function renderClosures() {
+  closureList.innerHTML = closures.length
+    ? closures.map((c) => `
+      <li class="mini-row">
+        <div class="min-w-0">
+          <p class="font-semibold text-ink">${formatDate(c.closed_on, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          ${c.note ? `<p class="item-sub">${escapeHtml(c.note)}</p>` : ''}
+        </div>
+        <button type="button" class="btn btn-danger-ghost btn-small" data-remove-closure="${c.id}">Hapus</button>
+      </li>`).join('')
+    : '<li class="text-[15px] text-muted">Belum ada tanggal libur.</li>';
+}
+renderClosures();
+
+closureForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  closureError.hidden = true;
+  const values = formValues(closureForm);
+  try {
+    if (!values.closed_on) throw Object.assign(new Error(), { userMessage: 'Pilih tanggal liburnya dulu.' });
+    const saved = await whileSaving(document.getElementById('closure-save'), () => insertRow('practice_closures', values));
+    closures = [...closures, saved].sort((a, b) => a.closed_on.localeCompare(b.closed_on));
+    closureForm.reset();
+    renderClosures();
+    toast('Tanggal libur disimpan');
+  } catch (error) {
+    closureError.textContent = error.status === 409 ? 'Tanggal itu sudah ada di daftar.' : appError(error);
+    closureError.hidden = false;
+  }
+});
+
+closureList.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-remove-closure]');
+  if (!button) return;
+  button.disabled = true;
+  try {
+    await deleteRow('practice_closures', button.dataset.removeClosure);
+    closures = closures.filter((c) => c.id !== button.dataset.removeClosure);
+    renderClosures();
+    toast('Libur dihapus. Tanggal itu bisa dipesan lagi.');
+  } catch (error) {
+    button.disabled = false;
+    toast(appError(error), 'error');
+  }
+});
+
 /* ---------- Practice details ---------- */
 const infoForm = document.getElementById('info-form');
 const infoError = document.getElementById('info-error');
@@ -228,6 +282,7 @@ professionSelect.innerHTML = Object.entries(PROFESSIONS)
 professionSelect.value = profile.profession;
 infoForm.elements.name.value = practice.name;
 infoForm.phone.value = practice.phone ?? '';
+infoForm.sip_number.value = practice.sip_number ?? '';
 infoForm.address.value = practice.address ?? '';
 infoForm.specialty.value = practice.specialty ?? '';
 
@@ -254,6 +309,7 @@ infoForm.addEventListener('submit', async (event) => {
       practice = await updateRow('practices', practice.id, {
         name: values.name,
         phone: values.phone,
+        sip_number: values.sip_number,
         address: values.address,
         specialty: professionOf(values.profession).specialtyLabel ? values.specialty : null,
       });
@@ -297,6 +353,7 @@ const focusField = (field) => {
 const CHECKS = [
   { label: 'Alamat', done: () => !!infoForm.address.value.trim(), go: () => focusField(infoForm.address) },
   { label: 'Kota/Kabupaten', done: () => !!npForm.city.value.trim(), go: () => focusField(npForm.city) },
+  { label: 'Nomor SIP', done: () => !!infoForm.sip_number.value.trim(), go: () => focusField(infoForm.sip_number) },
   { label: 'No. WhatsApp', done: () => !!infoForm.phone.value.trim(), go: () => focusField(infoForm.phone) },
   {
     label: 'Jam praktik',
@@ -329,9 +386,9 @@ function renderReady() {
     : `${done} dari ${CHECKS.length} sudah lengkap. Ketuk yang belum untuk mengisinya.`;
   readyChecks.innerHTML = CHECKS.map((check, i) => `
     <button type="button" class="np-check${results[i] ? ' is-done' : ''}" data-check="${i}">
-      <span class="np-check-mark" aria-hidden="true">✓</span>
+      <span class="np-check-mark">${icon('check')}</span>
       <span>${check.label}<span class="sr-only">${results[i] ? ' (sudah)' : ' (belum)'}</span></span>
-      <span class="np-check-go" aria-hidden="true">Isi →</span>
+      <span class="np-check-go" aria-hidden="true">Isi</span>
     </button>`).join('');
 }
 
@@ -368,7 +425,7 @@ new MutationObserver(renderReady).observe(days, { childList: true, subtree: true
 
 /* Listed in the app */
 function showListed(on) {
-  document.getElementById('listed-title').textContent = on ? '🟢 Tampil di aplikasi' : '⚪ Belum tampil';
+  document.getElementById('listed-title').textContent = on ? 'Tampil di aplikasi' : 'Belum tampil';
   document.getElementById('listed-hint').textContent = on
     ? 'Pasien bisa menemukan praktik Anda'
     : 'Nyalakan saat profil sudah siap';
@@ -382,7 +439,7 @@ listedToggle.addEventListener('change', async () => {
     const noHours = !days.querySelector('.session');
     if (missing.length) {
       const ok = await confirmDialog({
-        icon: '📱',
+        icon: 'smartphone',
         tone: 'primary',
         title: 'Tampilkan sekarang?',
         message: `Masih belum lengkap: ${missing.join(', ')}.${noHours
@@ -396,7 +453,7 @@ listedToggle.addEventListener('change', async () => {
     }
   }
   await saveSwitch(listedToggle, 'is_listed', (on) => (on
-    ? 'Praktik Anda sekarang tampil di Nakesa Patient 🎉'
+    ? 'Praktik Anda sekarang tampil di Nakesa Patient'
     : 'Praktik disembunyikan dari Nakesa Patient'));
   showListed(listedToggle.checked);
   renderPreview();
@@ -410,12 +467,12 @@ let mapPoint = practice.latitude === null || practice.latitude === undefined
 
 function renderLocation() {
   locationBox.innerHTML = mapPoint
-    ? `<span>📍 <strong class="text-ink">${mapPoint.lat.toFixed(5)}, ${mapPoint.lng.toFixed(5)}</strong></span>
-       <a class="btn btn-ghost btn-small" href="https://www.google.com/maps?q=${mapPoint.lat},${mapPoint.lng}" target="_blank" rel="noopener">🗺️ Lihat di peta</a>
-       <button type="button" class="btn btn-ghost btn-small" data-location="here">🔄 Perbarui</button>
+    ? `<span><strong class="text-ink">${mapPoint.lat.toFixed(5)}, ${mapPoint.lng.toFixed(5)}</strong></span>
+       <a class="btn btn-ghost btn-small" href="https://www.google.com/maps?q=${mapPoint.lat},${mapPoint.lng}" target="_blank" rel="noopener">${icon('map-pin')} Lihat di peta</a>
+       <button type="button" class="btn btn-ghost btn-small" data-location="here">${icon('refresh-cw')} Perbarui</button>
        <button type="button" class="btn btn-danger-ghost btn-small" data-location="clear">Hapus</button>`
     : `<span class="text-muted">Belum disimpan.</span>
-       <button type="button" class="btn btn-ghost btn-small" data-location="here">📍 Pakai lokasi saya sekarang</button>`;
+       <button type="button" class="btn btn-ghost btn-small" data-location="here">${icon('map-pin')} Pakai lokasi saya sekarang</button>`;
 }
 renderLocation();
 

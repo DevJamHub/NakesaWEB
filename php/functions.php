@@ -9,6 +9,12 @@ function e(?string $text): string
     return htmlspecialchars($text ?? '', ENT_QUOTES);
 }
 
+/** Ikon garis dari img/icons.svg, sama dengan icon() di js/icons.js. */
+function icon(string $name): string
+{
+    return '<svg class="icon" aria-hidden="true"><use href="../img/icons.svg#' . e($name) . '"></use></svg>';
+}
+
 /** "0812-3456 789" → link chat WhatsApp ke 628123456789, seperti waLink() di js/format.js. */
 function waLink(string $phone, string $message = ''): string
 {

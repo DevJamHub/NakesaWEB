@@ -55,3 +55,12 @@ export function financeCategories(professionKey, kind) {
   if (kind === 'masuk') return [...professionOf(professionKey).services, 'Penjualan Obat', 'Lainnya'];
   return ['Beli Obat', 'Alat & Bahan', 'Listrik & Air', 'Sewa Tempat', 'Gaji', 'Transport', 'Lainnya'];
 }
+
+/** Baris di bawah nama praktik: "Bidan Siti Aminah" atau "dr. Dewi Lestari, Dokter Spesialis Anak". */
+export function practitionerLine(fullName, professionKey, specialty) {
+  const name = titledName(fullName ?? '', professionKey);
+  const { label } = professionOf(professionKey);
+  const profession = specialty ? `${label} ${specialty}` : label;
+  // "Bidan Siti Aminah" sudah menyebut profesinya, jadi tidak perlu ditulis dua kali.
+  return name.startsWith(profession) ? name : [name, profession].filter(Boolean).join(', ');
+}

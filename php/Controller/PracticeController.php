@@ -24,11 +24,11 @@ class PracticeController
             $practice = $slug === null ? $this->model->sample() : $this->model->findBySlug($slug);
         } catch (Throwable $exception) {
             error_log('[PracticeController] ' . $exception->getMessage());
-            $this->showError(503, '⚠️', 'Data praktik tidak bisa dimuat. Periksa koneksi lalu coba lagi.', true);
+            $this->showError(503, 'triangle-alert', 'Data praktik tidak bisa dimuat. Periksa koneksi lalu coba lagi.', true);
             return;
         }
         if ($practice === null) {
-            $this->showError(404, '🔍', 'Profil praktik tidak ditemukan. Minta link terbaru dari praktik.', false);
+            $this->showError(404, 'search', 'Profil praktik tidak ditemukan. Minta link terbaru dari praktik.', false);
             return;
         }
         $this->render($this->process($practice, $slug === null));
@@ -45,6 +45,7 @@ class PracticeController
             'isSample' => $isSample,
             'error' => $error,
             'today' => (int) date('w'),
+            'todayClosed' => $practice?->isClosedOn(date('Y-m-d')) ?? false,
             'generatedAt' => indonesianDateTime(time()),
             'pageTitle' => $practice?->getPageTitle() ?? 'Profil Praktik — NAKESA',
             'pageDescription' => $practice?->getPageDescription() ?? 'Jadwal praktik dan layanan tenaga kesehatan di NAKESA.',

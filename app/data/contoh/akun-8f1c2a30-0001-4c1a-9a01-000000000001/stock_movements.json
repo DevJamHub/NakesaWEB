@@ -89,5 +89,18 @@
         "prescription_item_id": "76f30d81-b1df-4fd3-bcff-8b3104051961",
         "created_by": "8f1c2a30-0001-4c1a-9a01-000000000001",
         "created_at": "hari-3 16:45"
+    },
+    {
+        "id": "52d31e1b-8c0d-4033-bc23-25a9f8fdd208",
+        "practice_id": "b724d465-85f3-4e44-a856-547819295190",
+        "medicine_id": "fc54bbc1-0044-4e62-85f1-5e9c2865b4bd",
+        "batch_id": "54348156-f637-4468-9d38-5e064363e5d9",
+        "movement_type": "masuk",
+        "quantity": 12,
+        "stock_after": 12,
+        "note": "Stok awal",
+        "prescription_item_id": null,
+        "created_by": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "created_at": "hari-45 11:00"
     }
 ]

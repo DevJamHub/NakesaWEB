@@ -5,16 +5,25 @@
 //     → JavaScript: GET http://localhost:8000/api/layanan-publik (tanpa login, CORS dari Week 13)
 //     → setiap layanan menjadi <article id="slug"> berisi <h3>, gambar (alt, width/height, lazy), harga, durasi
 //
+// Di server (atau di laptop tanpa Laravel), datanya dari api/layanan-publik.php: kisaran harga semua praktik
+// yang tampil di aplikasi Nakesa Patient, ditampilkan sebagai daftar harga per profesi.
+//
 // Semua teks dari API ditulis lewat textContent (aman dari XSS), sama seperti halaman Week 13.
 
-import { createLaravelApi } from '../laravel-api.js';
-import { toKartu } from '../layanan-publik.js';
+import { api as phpApi } from '../api.js';
+import { icon } from '../icons.js';
+import { API_BASE_URL, createLaravelApi } from '../laravel-api.js';
+import { perProfesi, toKartu } from '../layanan-publik.js';
 
 const api = createLaravelApi();
+const DI_LAPTOP = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
 const daftar = document.querySelector('#daftar');
+const daftarHarga = document.querySelector('#daftar-harga');
 const status = document.querySelector('#status');
 const jumlah = document.querySelector('#jumlah');
+// Halaman staf Week 13 butuh Laravel API, jadi link-nya hanya muncul di laptop.
+document.querySelectorAll('[data-laptop]').forEach((link) => (link.hidden = !DI_LAPTOP));
 const tahun = document.querySelector('#tahun');
 if (tahun) tahun.textContent = new Date().getFullYear();
 
@@ -66,6 +75,41 @@ function renderKartu(kartu) {
   return li;
 }
 
+/** Daftar harga satu profesi: <section><h3>Bidan</h3><table> layanan | durasi | harga </table></section> */
+function renderProfesi({ profesi, layanan }) {
+  const section = el('section', 'harga-profesi');
+  const judul = el('h3', null, profesi);
+  judul.id = `harga-${profesi.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+  section.setAttribute('aria-labelledby', judul.id);
+  const table = el('table', 'harga-tabel');
+  const body = el('tbody');
+  for (const item of layanan) {
+    const row = el('tr');
+    const nama = el('th', null, item.nama);
+    nama.scope = 'row';
+    row.append(nama, el('td', 'harga-durasi', item.durasi), el('td', 'harga-nilai', item.harga));
+    body.append(row);
+  }
+  table.append(body);
+  section.append(judul, table);
+  return section;
+}
+
+/**
+ * Laravel API (Week 14) kalau berjalan di laptop; selain itu daftar harga dari PHP.
+ * Kalau halaman ini sendiri dibuka dari port 8000, port itu dipakai NAKESA, bukan Laravel.
+ */
+async function ambilData() {
+  if (DI_LAPTOP && window.location.origin !== new URL(API_BASE_URL).origin) {
+    try {
+      return { kartu: (await api.listLayananPublik()).map(toKartu) };
+    } catch (error) {
+      if (error.status && error.status !== 404) throw error; // Laravel berjalan tetapi menolak: tampilkan apa adanya
+    }
+  }
+  return { harga: (await phpApi('layanan-publik.php')).data };
+}
+
 function tampilkanStatus(pesan, { ulangi = false } = {}) {
   status.replaceChildren(el('span', null, pesan));
   if (ulangi) {
@@ -81,11 +125,13 @@ async function muat() {
   daftar.setAttribute('aria-busy', 'true');
   status.hidden = true;
   try {
-    const items = await api.listLayananPublik();
-    const kartu = items.map(toKartu);
+    const { kartu = [], harga = [] } = await ambilData();
     daftar.replaceChildren(...kartu.map(renderKartu));
-    jumlah.textContent = `${kartu.length} layanan`;
-    if (!kartu.length) tampilkanStatus('Belum ada layanan yang ditampilkan.');
+    daftar.hidden = harga.length > 0;
+    daftarHarga.replaceChildren(...perProfesi(harga).map(renderProfesi));
+    const total = kartu.length + harga.length;
+    jumlah.textContent = total ? `${total} layanan` : '';
+    if (!total) tampilkanStatus('Belum ada praktik yang menampilkan layanannya di sini.');
 
     // Link langsung ke satu layanan (/layanan/#nifas): kartu baru ada setelah data dimuat, jadi digulir sekarang.
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
@@ -97,7 +143,7 @@ async function muat() {
     tampilkanStatus(
       error.status === 429
         ? 'Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.'
-        : 'Daftar layanan belum bisa dimuat. Pastikan Laravel API berjalan (php artisan serve).',
+        : 'Daftar layanan belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.',
       { ulangi: true },
     );
   } finally {
@@ -109,7 +155,7 @@ async function muat() {
 const menu = document.querySelector('#mobile-menu');
 menu?.addEventListener('toggle', () => {
   const tombol = menu.querySelector('summary');
-  tombol.textContent = menu.open ? '✕' : '☰';
+  tombol.innerHTML = icon(menu.open ? 'x' : 'menu');
   tombol.setAttribute('aria-label', menu.open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
 });
 menu?.addEventListener('click', (event) => {

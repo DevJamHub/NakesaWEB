@@ -6,6 +6,8 @@
   <meta name="description" content="Booking janji periksa secara online.">
   <meta name="theme-color" content="#faf9f5">
   <title>Booking Online — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -16,29 +18,28 @@
   <div class="app-loader" id="loader" role="status" aria-label="Memuat"><span class="spinner"></span></div>
 
   <main class="public" id="app-main" hidden>
-    <!-- Practice -->
-    <section class="card grid gap-4" aria-labelledby="practice-name">
-      <div class="flex items-center gap-3.5">
-        <span class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-raised text-3xl" id="practice-icon" aria-hidden="true"></span>
-        <div class="min-w-0">
-          <h1 class="text-2xl" id="practice-name"></h1>
-          <p class="text-muted" id="practitioner"></p>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span class="open-pill" id="open-pill"></span>
-        <span class="text-sm text-muted" id="address"></span>
-      </div>
-      <details class="rounded-lg bg-raised px-3.5 py-2.5" id="hours-box">
-        <summary class="font-semibold text-accent-ink">🕒 Lihat jadwal praktik</summary>
-        <table class="hours mt-2"><tbody id="hours"></tbody></table>
-      </details>
-      <a class="btn btn-wa" id="contact" target="_blank" rel="noopener" hidden>💬 Chat praktik via WhatsApp</a>
+    <!-- Papan praktik: identitas yang sama seperti papan nama di depan praktik -->
+    <section class="papan" aria-labelledby="practice-name">
+      <h1 class="papan-name" id="practice-name"></h1>
+      <p class="papan-line mt-2" id="practitioner"></p>
+      <p class="papan-sip mt-1" id="sip" hidden></p>
+      <hr class="papan-rule">
+      <p class="papan-line" id="address"></p>
+      <div class="mt-3.5 flex flex-wrap items-center gap-2.5"><span class="open-pill" id="open-pill"></span><span class="papan-line" id="today-hours"></span></div>
     </section>
+
+    <div class="grid gap-2.5 sm:grid-cols-2" id="practice-more">
+      <details class="rounded-xl border border-line bg-surface px-4 py-3" id="hours-box">
+        <summary class="flex items-center gap-2 font-semibold text-ink"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#clock"></use></svg> Jadwal lengkap <svg class="icon" aria-hidden="true"><use href="../img/icons.svg#chevron-down"></use></svg></summary>
+        <table class="hours mt-2"><tbody id="hours"></tbody></table>
+        <p class="mt-2 text-sm text-muted" id="closures"></p>
+      </details>
+      <a class="btn btn-wa self-start !min-h-[50px] rounded-xl" id="contact" target="_blank" rel="noopener" hidden><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#message-circle"></use></svg> Tanya lewat WhatsApp</a>
+    </div>
 
     <!-- Booking form -->
     <section class="card" id="form-card" aria-labelledby="form-title">
-      <h2 class="mb-4" id="form-title">📅 Buat janji periksa</h2>
+      <h2 class="mb-4" id="form-title">Buat janji</h2>
       <form id="book-form" class="grid gap-4" novalidate>
         <div id="form-error" class="form-error" role="alert" hidden></div>
         <div class="field">
@@ -69,26 +70,26 @@
           <label for="complaint">Keluhan (opsional)</label>
           <textarea class="input" id="complaint" name="p_complaint" maxlength="500" rows="3"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary btn-big" id="submit">Kirim Booking</button>
+        <button type="submit" class="btn btn-primary btn-big" id="submit">Kirim booking</button>
       </form>
     </section>
 
     <!-- Closed for online booking -->
     <section class="card empty-state" id="disabled-card" hidden>
-      <p class="empty-icon" aria-hidden="true">📵</p>
+      <p class="empty-icon"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#calendar-off"></use></svg></p>
       <p>Booking online sedang ditutup. Silakan hubungi praktik langsung.</p>
     </section>
 
     <!-- Done -->
     <section class="card empty-state" id="success-card" hidden>
-      <p class="success-icon" aria-hidden="true">✅</p>
-      <h2>Booking terkirim!</h2>
+      <p class="success-icon"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#check"></use></svg></p>
+      <h2>Booking terkirim</h2>
       <p class="text-muted" id="success-text"></p>
       <p class="rounded-lg bg-green-soft px-4 py-2.5 text-sm font-semibold text-green" id="redirect-note" role="status" hidden></p>
-      <a class="btn btn-wa btn-big" id="success-wa" hidden>💬 Kirim ke WhatsApp praktik</a>
+      <a class="btn btn-wa btn-big" id="success-wa" hidden><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#message-circle"></use></svg> Kirim ke WhatsApp praktik</a>
     </section>
 
-    <p class="text-center text-sm text-muted">Dibuat dengan <span class="font-serif font-semibold text-ink">NAKESA</span> <span class="text-accent">✻</span></p>
+    <p class="text-center text-sm text-muted">Dibuat dengan <a class="font-semibold" href="index.html">NAKESA</a>. <a href="../php/privasi.php">Kebijakan privasi</a></p>
   </main>
 </body>
 </html>

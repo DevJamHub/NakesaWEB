@@ -6,6 +6,8 @@
   <meta name="description" content="Beranda praktik NAKESA.">
   <meta name="theme-color" content="#faf9f5">
   <title>Beranda — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -17,105 +19,53 @@
   <nav class="app-nav" id="app-nav" aria-label="Menu utama" hidden></nav>
 
   <main class="app-main" id="app-main" hidden>
-    <!-- Hero: greeting, clock, open/closed switch and what needs attention -->
-    <section class="dash-hero" id="hero" data-time="malam" aria-labelledby="greeting">
-      <span class="dash-stars" aria-hidden="true"></span>
-      <span class="dash-sky-emoji" id="sky-emoji" aria-hidden="true">🌙</span>
-
-      <div class="dash-hero-top">
-        <span class="dash-pill"><span aria-hidden="true">📆</span><span id="today"></span></span>
-        <span class="dash-pill"><span aria-hidden="true">🕒</span><span id="clock"></span></span>
+    <div class="page-head">
+      <div>
+        <h1 id="greeting"><span id="hello">Selamat datang,</span> <span id="name"></span></h1>
+        <p><span id="today"></span>, <span id="clock"></span> WIB</p>
       </div>
-      <h1 class="dash-title" id="greeting">
-        <span class="dash-hello" id="hello">Selamat datang,</span>
-        <span id="name"></span> <span class="dash-wave" aria-hidden="true">👋</span>
-      </h1>
-      <p class="dash-summary" id="hero-summary">Sedang menyiapkan ringkasan hari ini…</p>
+    </div>
 
-      <div class="dash-hero-grid">
-        <label class="switch dash-glass dash-switch" id="status-card">
+    <div class="dash-top">
+      <!-- Papan praktik: nama, SIP, jam hari ini, dan status buka / tutup yang dilihat pasien -->
+      <section class="papan dash-board" aria-labelledby="board-name">
+        <div>
+          <h2 class="papan-name" id="board-name"></h2>
+          <p class="papan-sip mt-1.5" id="board-sip"></p>
+          <hr class="papan-rule">
+          <p class="papan-line" id="board-hours"></p>
+        </div>
+        <label class="switch dash-status" id="status-card">
           <span class="min-w-0 flex-1">
-            <span class="dash-switch-title"><span class="live-dot" aria-hidden="true"></span><span id="status-title"></span></span>
-            <span class="dash-switch-hint" id="status-hint"></span>
+            <span class="dash-status-title" id="status-title"></span>
+            <span class="dash-status-hint" id="status-hint"></span>
           </span>
           <input type="checkbox" id="open-toggle">
           <span class="switch-track" aria-hidden="true"></span>
         </label>
+      </section>
 
-        <div class="dash-glass dash-ring" id="progress" hidden>
-          <span class="dash-ring-chart">
-            <svg viewBox="0 0 56 56" aria-hidden="true">
-              <circle class="dash-ring-track" cx="28" cy="28" r="24"></circle>
-              <circle class="dash-ring-fill" id="progress-ring" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
-            </svg>
-            <strong id="progress-count"></strong>
-          </span>
-          <span class="text-sm leading-snug text-white/85">pasien hari ini<br><strong class="text-white">sudah dilayani</strong></span>
+      <!-- Yang perlu ditangani sekarang -->
+      <section class="todo" aria-labelledby="todo-title">
+        <h2 id="todo-title">Perlu ditangani</h2>
+        <div class="flex flex-1 flex-col" id="todo-list" aria-busy="true">
+          <div class="skeleton m-2 h-12"></div>
+          <div class="skeleton m-2 h-12"></div>
         </div>
-      </div>
-
-      <div class="dash-chips" id="hero-chips"></div>
-    </section>
-
-    <!-- Today's numbers -->
-    <section class="mt-8" aria-labelledby="summary-title">
-      <div class="dash-section-head"><h2 id="summary-title">Ringkasan hari ini</h2></div>
-      <div class="dash-stats">
-        <a class="dash-stat tone-accent" href="bookings.html">
-          <span class="dash-stat-icon" aria-hidden="true">📅</span><span class="dash-stat-arrow" aria-hidden="true">→</span>
-          <span class="dash-stat-mark" aria-hidden="true">📅</span>
-          <span class="dash-stat-label">Booking hari ini</span>
-          <span class="dash-stat-value" id="stat-bookings">–</span>
-          <span class="dash-stat-note" id="note-bookings"></span>
-        </a>
-        <a class="dash-stat tone-green" href="finance.html">
-          <span class="dash-stat-icon" aria-hidden="true">💰</span><span class="dash-stat-arrow" aria-hidden="true">→</span>
-          <span class="dash-stat-mark" aria-hidden="true">💰</span>
-          <span class="dash-stat-label">Pemasukan hari ini</span>
-          <span class="dash-stat-value" id="stat-income">–</span>
-          <span class="dash-stat-note" id="note-income"></span>
-        </a>
-        <a class="dash-stat tone-blue" href="patients.html">
-          <span class="dash-stat-icon" aria-hidden="true">👥</span><span class="dash-stat-arrow" aria-hidden="true">→</span>
-          <span class="dash-stat-mark" aria-hidden="true">👥</span>
-          <span class="dash-stat-label">Total pasien</span>
-          <span class="dash-stat-value" id="stat-patients">–</span>
-          <span class="dash-stat-note" id="note-patients"></span>
-        </a>
-        <a class="dash-stat tone-yellow" href="medicines.html" id="medicine-card" aria-haspopup="dialog">
-          <span class="dash-stat-icon" aria-hidden="true">💊</span><span class="dash-stat-arrow" aria-hidden="true">→</span>
-          <span class="dash-stat-mark" aria-hidden="true">💊</span>
-          <span class="dash-stat-label">Obat perlu dicek</span>
-          <span class="dash-stat-value" id="stat-medicines">–</span>
-          <span class="dash-stat-note" id="note-medicines"></span>
-        </a>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Quick actions -->
-    <section class="mt-8" aria-labelledby="quick-title">
-      <div class="dash-section-head"><h2 id="quick-title">Catat cepat</h2></div>
+    <section class="mt-4" aria-label="Catat cepat">
       <div class="dash-quick-grid">
-        <a class="dash-quick tone-accent" href="bookings.html?new=1">
-          <span class="dash-quick-icon" aria-hidden="true">📅</span>
-          <span><strong>Tambah Booking</strong><small>Catat janji pasien</small></span>
-        </a>
-        <a class="dash-quick tone-blue" href="patients.html?new=1">
-          <span class="dash-quick-icon" aria-hidden="true">👤</span>
-          <span><strong>Tambah Pasien</strong><small>Simpan data pasien</small></span>
-        </a>
-        <a class="dash-quick tone-green" href="finance.html?new=masuk">
-          <span class="dash-quick-icon" aria-hidden="true">+</span>
-          <span><strong>Uang Masuk</strong><small>Bayaran pasien</small></span>
-        </a>
-        <a class="dash-quick tone-red" href="finance.html?new=keluar">
-          <span class="dash-quick-icon" aria-hidden="true">−</span>
-          <span><strong>Uang Keluar</strong><small>Belanja &amp; biaya</small></span>
-        </a>
+        <a class="dash-quick" href="bookings.html?new=1"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#calendar-plus"></use></svg>Tambah booking</a>
+        <a class="dash-quick" href="patients.html?new=1"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#user-plus"></use></svg>Tambah pasien</a>
+        <a class="dash-quick" href="finance.html?new=masuk"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#arrow-down-left"></use></svg>Uang masuk</a>
+        <a class="dash-quick" href="finance.html?new=keluar"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#arrow-up-right"></use></svg>Uang keluar</a>
       </div>
     </section>
 
-    <div class="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <div class="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <!-- Today's patients -->
       <section class="card dash-panel" aria-labelledby="today-title">
         <div class="dash-section-head">
@@ -123,12 +73,27 @@
             <h2 id="today-title">Pasien hari ini</h2>
             <p class="text-sm text-muted" id="today-sub">Urut sesuai jam booking</p>
           </div>
-          <a href="bookings.html" class="dash-link">Lihat semua →</a>
+          <a href="bookings.html" class="dash-link">Semua booking</a>
         </div>
         <ol class="timeline" id="today-list" aria-busy="true">
           <li class="skeleton h-16"></li>
           <li class="skeleton h-16"></li>
         </ol>
+      </section>
+
+      <div class="grid gap-4">
+      <!-- Today's numbers -->
+      <section class="dash-stats" aria-label="Angka hari ini">
+        <a class="dash-stat" href="finance.html">
+          <span class="dash-stat-label">Pemasukan hari ini</span>
+          <span class="dash-stat-value" id="stat-income">–</span>
+          <span class="dash-stat-note" id="note-income"></span>
+        </a>
+        <a class="dash-stat" href="patients.html">
+          <span class="dash-stat-label">Total pasien</span>
+          <span class="dash-stat-value" id="stat-patients">–</span>
+          <span class="dash-stat-note" id="note-patients"></span>
+        </a>
       </section>
 
       <!-- Income of the last 7 days -->
@@ -138,7 +103,7 @@
             <h2 id="week-title">Pemasukan 7 hari</h2>
             <p class="text-sm text-muted">Ketuk batang untuk melihat tiap hari</p>
           </div>
-          <a href="finance.html" class="dash-link">Keuangan →</a>
+          <a href="finance.html" class="dash-link">Buku kas</a>
         </div>
         <div class="week-readout" id="week-readout" aria-live="polite"></div>
         <div class="week-chart">
@@ -146,43 +111,44 @@
           <div class="week-bars" id="week-bars" role="group" aria-label="Pemasukan per hari"></div>
         </div>
         <dl class="week-totals">
-          <div><dt>↑ Masuk 7 hari</dt><dd id="week-in">–</dd></div>
-          <div><dt>↓ Keluar 7 hari</dt><dd id="week-out">–</dd></div>
+          <div><dt>Masuk</dt><dd id="week-in">–</dd></div>
+          <div><dt>Keluar</dt><dd id="week-out">–</dd></div>
           <div><dt>Sisa</dt><dd id="week-balance">–</dd></div>
         </dl>
       </section>
+      </div>
     </div>
 
     <!-- Upcoming national holidays, from a public API (Week 4) -->
-    <section class="card dash-panel mt-8" aria-labelledby="holiday-title">
+    <section class="card dash-panel mt-4" aria-labelledby="holiday-title">
       <div class="dash-section-head">
         <div>
           <h2 id="holiday-title">Libur nasional terdekat</h2>
           <p class="holiday-status" id="holiday-status" role="status" data-state="loading">Memuat…</p>
         </div>
-        <button type="button" class="btn btn-ghost btn-small shrink-0" id="holiday-reload" aria-label="Muat ulang data libur nasional" title="Muat ulang">↻<span class="hidden sm:inline">&nbsp;Muat ulang</span></button>
+        <button type="button" class="btn btn-ghost btn-small shrink-0" id="holiday-reload" aria-label="Muat ulang data libur nasional" title="Muat ulang"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#refresh-cw"></use></svg><span class="hidden sm:inline">Muat ulang</span></button>
       </div>
       <ul class="holiday-list" id="holiday-list"></ul>
     </section>
 
     <!-- Booking link: a QR code to scan and a link to copy -->
-    <section class="share-card mt-8" id="share" aria-labelledby="share-title">
+    <section class="share-card mt-4" id="share" aria-labelledby="share-title">
       <button type="button" class="qr-box" id="booking-qr" aria-label="Perbesar QR code booking" title="Ketuk untuk memperbesar">
         <span class="spinner" aria-hidden="true"></span>
       </button>
       <div class="min-w-0">
         <h2 id="share-title">Link booking online</h2>
-        <p class="mt-1 text-muted">Pasien cukup scan QR code atau buka link ini untuk booking sendiri. Setelah booking, pasien langsung diarahkan ke WhatsApp Anda.</p>
-        <p class="alert alert-info mt-3" id="booking-off" hidden>Booking online sedang dimatikan. <a href="practice.html">Aktifkan di menu Praktik →</a></p>
-        <p class="alert alert-info mt-3" id="phone-missing" hidden>Isi <strong>No. WhatsApp praktik</strong> supaya pasien diarahkan ke WhatsApp Anda setelah booking. <a href="practice.html">Isi di menu Praktik →</a></p>
+        <p class="mt-1 text-[15px] text-muted">Pasien scan QR atau buka link ini untuk booking sendiri, lalu diarahkan ke WhatsApp Anda.</p>
+        <p class="alert alert-info mt-3" id="booking-off" hidden>Booking online sedang dimatikan. <a href="practice.html">Aktifkan di menu Praktik</a></p>
+        <p class="alert alert-info mt-3" id="phone-missing" hidden>Isi <strong>No. WhatsApp praktik</strong> supaya pasien diarahkan ke WhatsApp Anda setelah booking. <a href="practice.html">Isi di menu Praktik</a></p>
         <div class="link-field mt-4">
           <span class="link-field-text" id="booking-link"></span>
-          <button type="button" class="btn btn-primary btn-small shrink-0" id="copy-link">📋 Salin link</button>
+          <button type="button" class="btn btn-primary btn-small shrink-0" id="copy-link"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#copy"></use></svg> Salin link</button>
         </div>
         <div class="mt-3 flex flex-wrap gap-2">
-          <button type="button" class="btn btn-ghost btn-small" id="download-qr">⬇️ Unduh QR untuk dicetak</button>
-          <a class="btn btn-ghost btn-small" id="share-wa" target="_blank" rel="noopener">💬 Bagikan ke WhatsApp</a>
-          <a class="btn btn-ghost btn-small" id="open-link" target="_blank" rel="noopener">🌐 Buka halaman</a>
+          <button type="button" class="btn btn-ghost btn-small" id="download-qr"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#download"></use></svg> Unduh QR</button>
+          <a class="btn btn-ghost btn-small" id="share-wa" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#message-circle"></use></svg> Bagikan ke WhatsApp</a>
+          <a class="btn btn-ghost btn-small" id="open-link" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#external-link"></use></svg> Buka halaman</a>
         </div>
       </div>
     </section>

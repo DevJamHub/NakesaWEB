@@ -16,6 +16,6 @@ require __DIR__ . '/Model/PracticeModel.php';
 // Controller: alur request (View dimuat oleh Controller saat merender)
 require __DIR__ . '/Controller/PracticeController.php';
 
-$model = new PracticeModel(new PublicPractice($userRepo), $samplePractice);
+$model = new PracticeModel(publicPractice(), $samplePractice);
 $controller = new PracticeController($model);
 $controller->index($_GET);

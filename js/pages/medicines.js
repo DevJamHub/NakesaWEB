@@ -4,7 +4,8 @@ import { PAGES } from '../config.js';
 import { api, updateRow } from '../db.js';
 import { escapeHtml, formatDate } from '../format.js';
 import { loadCategories, loadSuppliers, openMedicineForm } from '../medicine-forms.js';
-import { DRUG_CLASS, STOCK_STATUS, medicineDetail, medicineExpiry, needsAttention } from '../practice-utils.js';
+import { icon } from '../icons.js';
+import { STOCK_STATUS, drugMark, medicineDetail, medicineExpiry, needsAttention } from '../practice-utils.js';
 import { canManage, isAdmin, practiceRole } from '../roles.js';
 import { appError, closeDialog, confirmDialog, openPopup, refreshNavBadges, startPage, toast } from '../shell.js';
 
@@ -82,7 +83,7 @@ function render() {
   $('count-expired').textContent = active.filter((m) => m.expiry_status === 'kedaluwarsa').length;
   $('count-soon').textContent = active.filter((m) => m.expiry_status === 'akan_kedaluwarsa').length;
   $('count-low').textContent = active.filter((m) => m.stock_status !== 'aman').length;
-  $('soon-label').textContent = `obat akan kedaluwarsa (≤ ${practice.expiry_warning_days} hari)`;
+  $('soon-label').textContent = `obat kedaluwarsa dalam ${practice.expiry_warning_days} hari`;
   document.querySelectorAll('[data-alert]').forEach((tile) =>
     tile.setAttribute('aria-pressed', String(tile.dataset.alert === alertFilter)));
 
@@ -94,9 +95,9 @@ function render() {
 
   const shown = filtered();
   $('result-count').innerHTML = `${shown.length} dari ${medicines.length} obat${alertFilter
-    ? ' · <button type="button" class="font-semibold text-accent-ink underline" id="clear-alert">Tampilkan semua</button>' : ''}`;
+    ? ' <button type="button" class="link-btn ml-1" id="clear-alert">Tampilkan semua</button>' : ''}`;
   if (!shown.length) {
-    list.innerHTML = `<div class="empty-state"><p class="empty-icon" aria-hidden="true">🔍</p>
+    list.innerHTML = `<div class="empty-state"><p class="empty-icon">${icon('search')}</p>
       <p class="muted">Tidak ada obat yang cocok dengan pencarian atau filter.</p></div>`;
     return;
   }
@@ -105,8 +106,7 @@ function render() {
       <thead>
         <tr>
           <th scope="col">Obat</th><th scope="col">Kategori</th><th scope="col" class="num">Stok</th>
-          <th scope="col">Batch</th><th scope="col">Kedaluwarsa terdekat</th><th scope="col">Status</th>
-          <th scope="col" class="num">Aksi</th>
+          <th scope="col">Kedaluwarsa terdekat</th><th scope="col"><span class="sr-only">Aksi</span></th>
         </tr>
       </thead>
       <tbody>${shown.map(row).join('')}</tbody>
@@ -117,54 +117,51 @@ function row(m) {
   const link = `${PAGES.medicine}?id=${m.id}`;
   const stock = STOCK_STATUS[m.stock_status];
   const expiry = medicineExpiry(m.expiry_status);
-  const drugClass = DRUG_CLASS[m.drug_class];
   const tags = [
-    drugClass ? `<span class="badge badge-${drugClass.tone}">${drugClass.label}</span>` : '',
+    m.is_active ? '' : '<span class="badge badge-gray">Nonaktif</span>',
     m.use_in_service ? '' : '<span class="badge badge-orange" title="Admin belum mengizinkan obat ini dipakai di resep">Perlu ditinjau</span>',
   ].join('');
   const hasStock = m.batch_count > 0 || m.expired_stock > 0;
   const manage = canManage(role) ? `
-    <button type="button" class="btn btn-ghost btn-small" data-edit="${m.id}">Edit</button>
-    <button type="button" class="btn btn-ghost btn-small" data-toggle="${m.id}">${m.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>` : '';
+    <button type="button" class="btn btn-ghost btn-small" data-edit="${m.id}">${icon('pencil')} Ubah</button>
+    <button type="button" class="btn btn-ghost btn-small" data-toggle="${m.id}" title="${m.is_active ? 'Nonaktifkan' : 'Aktifkan'}"
+      aria-label="${m.is_active ? 'Nonaktifkan' : 'Aktifkan'} ${escapeHtml(m.generic_name)}">${icon(m.is_active ? 'pause' : 'play')}</button>` : '';
   return `
     <tr class="${m.is_active ? '' : 'is-muted'}">
       <td class="cell-main">
-        <a class="cell-title" href="${link}">${escapeHtml(m.generic_name)}</a>
+        <a class="cell-title" href="${link}">${drugMark(m.drug_class)} ${escapeHtml(m.generic_name)}</a>
         <span class="cell-sub">${escapeHtml(medicineDetail(m) || m.unit)}</span>
         ${tags ? `<span class="mt-1.5 flex flex-wrap gap-1">${tags}</span>` : ''}
       </td>
       <td data-label="Kategori">${escapeHtml(m.category_name ?? '—')}</td>
       <td class="num" data-label="Stok">
         <strong class="text-ink">${m.stock.toLocaleString('id-ID')}</strong> ${escapeHtml(m.unit)}
-        <span class="badge badge-${stock.tone} ml-1">${stock.label}</span>
+        ${m.stock_status === 'aman' ? '' : `<span class="badge badge-${stock.tone} ml-1">${stock.label}</span>`}
         ${m.expired_stock ? `<span class="cell-sub text-red">+${m.expired_stock} kedaluwarsa, perlu dikeluarkan</span>` : ''}
       </td>
-      <td data-label="Batch">${m.batch_count ? `${m.batch_count} batch` : '<span class="text-muted">—</span>'}</td>
       <td data-label="Kedaluwarsa">
         ${hasStock
           ? `${m.nearest_expiry ? formatDate(m.nearest_expiry, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Tanpa tanggal'}
-             <span class="cell-sub">${expiry.icon} ${expiry.label}</span>`
+             ${m.expiry_status === 'aman' ? '' : `<span class="badge badge-${expiry.tone} ml-1">${expiry.label}</span>`}
+             ${m.batch_count > 1 ? `<span class="cell-sub">${m.batch_count} batch</span>` : ''}`
           : '<span class="text-muted">Belum ada stok</span>'}
       </td>
-      <td data-label="Status"><span class="badge badge-${m.is_active ? 'green' : 'gray'}">${m.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
-      <td class="cell-actions"><div class="row-actions">
-        <a class="btn btn-ghost btn-small" href="${link}">Detail</a>${manage}
-      </div></td>
+      <td class="cell-actions"><div class="row-actions">${manage}</div></td>
     </tr>`;
 }
 
 function emptyDatabase() {
   if (!canManage(role)) {
-    return '<div class="empty-state"><p class="empty-icon" aria-hidden="true">💊</p><p class="muted">Belum ada obat di database.</p></div>';
+    return `<div class="empty-state"><p class="empty-icon">${icon('pill')}</p><p class="muted">Belum ada obat di database.</p></div>`;
   }
   return `
     <div class="empty-state">
-      <p class="empty-icon" aria-hidden="true">💊</p>
+      <p class="empty-icon">${icon('pill')}</p>
       <h2>Database obat masih kosong</h2>
       <p class="max-w-md text-muted">Tambahkan obat satu per satu, atau mulai dari contoh daftar obat yang umum di praktik kebidanan.</p>
       <div class="row justify-center">
-        <button type="button" class="btn btn-primary" data-add>＋ Tambah Obat</button>
-        <button type="button" class="btn btn-ghost" data-examples>📋 Isi contoh obat kebidanan</button>
+        <button type="button" class="btn btn-primary" data-add>${icon('plus')} Tambah obat</button>
+        <button type="button" class="btn btn-ghost" data-examples>${icon('copy')} Isi contoh obat kebidanan</button>
       </div>
       <p class="max-w-md text-[13px] text-muted">Contoh berisi 22 obat dengan stok 0 dan belum diizinkan dipakai di resep.
         Indikasi, kontraindikasi, dan aturan pakai sengaja dikosongkan: isi dan validasi sesuai regulasi, SOP, dan kewenangan Anda.</p>
@@ -226,7 +223,7 @@ list.addEventListener('click', async (event) => {
     const m = medicines.find((x) => x.id === toggle.dataset.toggle);
     if (m.is_active) {
       const ok = await confirmDialog({
-        icon: '⏸️', title: `Nonaktifkan ${m.generic_name}?`,
+        icon: 'pause', title: `Nonaktifkan ${m.generic_name}?`,
         message: 'Obat tidak bisa dipilih di resep baru. Stok dan riwayatnya tetap tersimpan, dan bisa diaktifkan lagi kapan saja.',
         confirmLabel: 'Ya, nonaktifkan',
       });
@@ -248,7 +245,7 @@ $('settings').addEventListener('click', () => {
   const popup = openPopup({
     title: 'Peringatan kedaluwarsa',
     body: `
-      <p class="text-muted">Obat ditandai 🟡 <strong>akan kedaluwarsa</strong> jika tanggal kedaluwarsanya kurang dari:</p>
+      <p class="text-muted">Obat ditandai <strong>akan kedaluwarsa</strong> jika tanggal kedaluwarsanya kurang dari:</p>
       <div class="flex items-center gap-2">
         <input class="input input-money max-w-[140px]" id="warning-days" type="number" min="1" max="365" step="1"
           inputmode="numeric" value="${practice.expiry_warning_days}">

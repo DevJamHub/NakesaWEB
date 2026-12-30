@@ -1,0 +1,32 @@
+# Yang tidak ikut ke server produksi.
+.git
+.github
+.claude
+.vscode
+.editorconfig
+.env
+.env.*
+**/.DS_Store
+
+# Bukti tugas dan dokumentasi
+Weekly Task
+docs
+tests
+laravel
+*.md
+html/layanan-api.html
+js/pages/layanan-api.js
+js/tailwind-highlight.js
+php/fitur.php
+php/data-fitur.php
+php/functions-fitur.php
+
+# Database dan data demo (produksi selalu memakai Supabase)
+supabase
+database
+data
+app/data
+
+render.yaml
+Dockerfile
+.dockerignore

@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="NAKESA - Asisten digital untuk mengelola praktik tenaga kesehatan.">
+  <meta name="description" content="NAKESA membantu bidan, dokter, perawat, dan tenaga kesehatan lain mengurus praktik mandiri: booking pasien, resep, stok obat, dan buku kas.">
   <meta name="theme-color" content="#faf9f5">
-  <title>NAKESA — Digital Practice Management</title>
+  <title>NAKESA: aplikasi praktik mandiri tenaga kesehatan</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <link rel="canonical" href="http://localhost:3000/html/index.html"> <!-- Week 14: alamat utama halaman ini -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="NAKESA">
+  <meta property="og:title" content="NAKESA: aplikasi praktik mandiri tenaga kesehatan">
+  <meta property="og:description" content="Booking pasien, resep, stok obat, dan buku kas dalam satu aplikasi.">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+  <link rel="preload" href="../fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <!-- This page uses hand-written CSS (css/index.css); every other page uses Tailwind CSS. -->
   <link rel="stylesheet" href="../css/index.css">
   <script type="module" src="../js/pages/index.js"></script>
@@ -19,30 +24,30 @@
   <header class="site-header">
     <div class="container nav-wrapper">
       <a class="brand" href="#beranda" aria-label="NAKESA Beranda">
-        <span class="brand-mark" aria-hidden="true">✚</span>
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span>
         <span>NAKESA</span>
       </a>
 
       <nav class="desktop-nav" id="desktop-nav" aria-label="Navigasi utama">
-        <a href="#beranda">Beranda</a>
         <a href="#fitur">Fitur</a>
-        <a href="#praktik">Praktik</a>
-        <a href="#tentang">Tentang</a>
-        <a href="../layanan/">Layanan &amp; Harga</a> <!-- Week 14: halaman publik -->
+        <a href="#pasien">Untuk pasien</a>
+        <a href="#praktik">Cara mulai</a>
+        <a href="#tentang">Keamanan data</a>
+        <a href="../layanan/">Layanan &amp; harga</a> <!-- Week 14: halaman publik -->
       </nav>
 
       <div class="nav-actions">
         <button type="button" class="icon-button theme-toggle" data-theme-toggle></button>
-        <a class="button button-primary nav-cta" href="welcome.html">Masuk</a>
+        <a class="button button-ghost nav-cta" href="login.html">Masuk</a>
         <details class="mobile-nav" id="mobile-menu">
-          <summary class="icon-button" aria-label="Buka menu navigasi">☰</summary>
+          <summary class="icon-button" aria-label="Buka menu navigasi"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#menu"></use></svg></summary>
           <nav aria-label="Navigasi mobile">
-            <a href="#beranda">Beranda</a>
             <a href="#fitur">Fitur</a>
-            <a href="#praktik">Praktik</a>
-            <a href="#tentang">Tentang</a>
-            <a href="../layanan/">Layanan &amp; Harga</a>
-            <a class="button button-primary" href="welcome.html">Masuk</a>
+            <a href="#pasien">Untuk pasien</a>
+            <a href="#praktik">Cara mulai</a>
+            <a href="#tentang">Keamanan data</a>
+            <a href="../layanan/">Layanan &amp; harga</a>
+            <a class="button button-primary" href="login.html">Masuk</a>
           </nav>
         </details>
       </div>
@@ -50,134 +55,159 @@
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- HERO: papan nama praktik di depan, buku janji di baliknya -->
     <section id="beranda" class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-content">
-          <p class="eyebrow"><span class="spark" aria-hidden="true">✻</span> Digital Practice Management</p>
-          <h1 id="hero-title">Kelola praktik.<br>Rawat pasien.<br><em>Lebih teratur.</em></h1>
+          <h1 id="hero-title">Dari papan praktik sampai buku kas, satu aplikasi.</h1>
           <p class="hero-copy">
-            NAKESA membantu tenaga kesehatan mencatat pasien, pemeriksaan,
-            obat, stok, jadwal, dan administrasi praktik dalam satu sistem.
+            NAKESA membantu bidan, dokter, perawat, dan tenaga kesehatan lain mengurus praktik mandirinya.
+            Pasien memesan sendiri, Anda tinggal melayani.
           </p>
           <div class="hero-actions">
-            <a class="button button-primary button-large" href="welcome.html">Mulai Kelola <span aria-hidden="true">→</span></a>
-            <a class="button button-ghost button-large" href="#fitur">Lihat fitur</a>
+            <a class="button button-primary button-large" href="signup.html">Buat akun gratis</a>
+            <a class="button button-ghost button-large" href="../php/praktik.php">Lihat contoh praktik</a>
           </div>
         </div>
 
-        <!-- A small "Notion page" preview of the app -->
-        <div class="doc-preview" aria-label="Contoh ringkasan praktik di NAKESA">
-          <div class="doc-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="doc-body">
-            <div class="doc-icon" aria-hidden="true">🤰</div>
-            <p class="doc-title">Praktik Bidan Siti</p>
-            <dl class="doc-props">
-              <div><dt>Status</dt><dd><span class="tag tag-green">● Buka</span></dd></div>
-              <div><dt>Hari ini</dt><dd>24 pasien · 18 kunjungan</dd></div>
+        <div class="hero-board" role="img" aria-label="Contoh papan praktik dan daftar janji hari ini di NAKESA">
+          <div class="papan">
+            <p class="papan-name">Praktik Bidan Sehati</p>
+            <p class="papan-line">Bidan Siti Aminah</p>
+            <p class="papan-sip">SIP CONTOH/0001/SIPB/2026</p>
+            <dl class="papan-hours">
+              <div><dt>Senin–Kamis</dt><dd>08.00–12.00 dan 16.00–20.00</dd></div>
+              <div><dt>Jumat, Sabtu</dt><dd>08.00–14.00</dd></div>
             </dl>
-            <div class="callout"><span aria-hidden="true">💡</span> 2 booking baru perlu dikonfirmasi.</div>
-            <p class="doc-heading">Stok obat</p>
-            <ul class="doc-rows">
-              <li><span>Paracetamol</span><span class="tag tag-green">Tersedia</span></li>
-              <li><span>Amoxicillin</span><span class="tag tag-yellow">Menipis</span></li>
-              <li><span>Vitamin B</span><span class="tag tag-red">Habis</span></li>
+            <p class="papan-status"><span></span> Sedang buka</p>
+          </div>
+          <div class="sheet hero-sheet">
+            <p class="sheet-title">Janji hari ini</p>
+            <ul class="rows">
+              <li><strong>08.00</strong><span>Rina Amelia<small>Periksa kehamilan</small></span><em class="tag tag-green">Dikonfirmasi</em></li>
+              <li><strong>08.30</strong><span>Dian Permata<small>KB</small></span><em class="tag tag-green">Dikonfirmasi</em></li>
+              <li><strong>09.00</strong><span>Anak Ratna<small>Imunisasi anak</small></span><em class="tag tag-yellow">Perlu konfirmasi</em></li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FITUR -->
-    <section id="fitur" class="section" aria-labelledby="fitur-title">
+    <!-- FITUR: satu kunjungan yang sama ditandai di tiga buku -->
+    <section id="fitur" class="section section-soft" aria-labelledby="fitur-title">
       <div class="container">
         <div class="section-heading">
-          <p class="eyebrow">Fitur utama</p>
-          <h2 id="fitur-title">Satu tempat untuk seluruh aktivitas praktik</h2>
-          <p>NAKESA dirancang agar pencatatan operasional praktik lebih terstruktur, mudah dicari, dan mudah dipantau.</p>
+          <h2 id="fitur-title">Satu kunjungan, tiga buku terisi</h2>
+          <p>Kunjungan yang selesai langsung tercatat di buku kas, dan resepnya mengurangi stok obat. Tidak ada yang ditulis dua kali.</p>
         </div>
 
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-icon tint-blue" aria-hidden="true">👤</div>
-            <h3>Manajemen Pasien</h3>
-            <p>Kelola identitas pasien, riwayat kunjungan, dan informasi penting secara terstruktur.</p>
+        <div class="books">
+          <article class="book">
+            <h3>Buku janji</h3>
+            <p>Jam yang sudah terisi tidak bisa dipesan lagi.</p>
+            <table class="sheet">
+              <caption class="sr-only">Contoh buku janji</caption>
+              <tbody>
+                <tr><td>08.00</td><td>Rina Amelia</td><td>Selesai</td></tr>
+                <tr class="is-same"><td>08.30</td><td>Dian Permata</td><td>Selesai</td></tr>
+                <tr><td>09.00</td><td>Anak Ratna</td><td>Menunggu</td></tr>
+              </tbody>
+            </table>
           </article>
-          <article class="feature-card">
-            <div class="feature-icon tint-purple" aria-hidden="true">🩺</div>
-            <h3>Pemeriksaan &amp; Tindakan</h3>
-            <p>Catat hasil pemeriksaan, tindakan, keluhan, dan catatan pelayanan kesehatan.</p>
+          <article class="book">
+            <h3>Kartu stok obat</h3>
+            <p>Yang lebih dulu kedaluwarsa, dipakai dulu.</p>
+            <table class="sheet">
+              <caption class="sr-only">Contoh kartu stok suntik KB 3 bulan</caption>
+              <tbody>
+                <tr><td>21 Des</td><td>Stok masuk</td><td>+10</td></tr>
+                <tr class="is-same"><td>25 Des</td><td>Resep Dian Permata</td><td>−1</td></tr>
+                <tr><td></td><td>Sisa suntik KB 3 bulan</td><td>16 vial</td></tr>
+              </tbody>
+            </table>
           </article>
-          <article class="feature-card">
-            <div class="feature-icon tint-green" aria-hidden="true">💊</div>
-            <h3>Obat &amp; Stok</h3>
-            <p>Pantau persediaan obat, penggunaan, dan kondisi stok agar lebih terkontrol.</p>
+          <article class="book">
+            <h3>Buku kas</h3>
+            <p>Saldo dihitung sendiri, siap dicetak atau diunduh.</p>
+            <table class="sheet">
+              <caption class="sr-only">Contoh buku kas</caption>
+              <tbody>
+                <tr><td>25 Des</td><td>Periksa kehamilan, Rina</td><td>75.000</td></tr>
+                <tr class="is-same"><td>25 Des</td><td>KB, Dian Permata</td><td>50.000</td></tr>
+                <tr><td></td><td>Saldo</td><td>5.690.000</td></tr>
+              </tbody>
+            </table>
           </article>
-          <article class="feature-card">
-            <div class="feature-icon tint-yellow" aria-hidden="true">💰</div>
-            <h3>Keuangan</h3>
-            <p>Catat uang masuk dan keluar, lalu lihat rincian per kategori setiap bulan.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon tint-clay" aria-hidden="true">📅</div>
-            <h3>Booking Online</h3>
-            <p>Pasien bisa membuat janji sendiri lewat link, Anda tinggal mengonfirmasi.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon tint-red" aria-hidden="true">📊</div>
-            <h3>Ringkasan Harian</h3>
-            <p>Lihat booking, pemasukan, dan obat yang perlu dicek langsung di beranda.</p>
-          </article>
+        </div>
+
+        <ul class="also" aria-label="Fitur lain">
+          <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#users"></use></svg><div><h3>Data pasien</h3><p>Riwayat kunjungan, booking, dan resep setiap pasien di satu halaman.</p></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#clipboard-list"></use></svg><div><h3>Resep</h3><p>Aturan pakai obat bisa dikirim ke pasien lewat WhatsApp.</p></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#hourglass"></use></svg><div><h3>Peringatan kedaluwarsa</h3><p>Obat yang stoknya menipis atau hampir kedaluwarsa muncul di Beranda.</p></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#calendar-off"></use></svg><div><h3>Jadwal dan tanggal libur</h3><p>Liburkan praktik di tanggal tertentu, pasien langsung tahu.</p></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#qr-code"></use></svg><div><h3>QR untuk ruang tunggu</h3><p>Cetak poster QR, pasien berikutnya memesan dari HP masing-masing.</p></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#download"></use></svg><div><h3>Laporan bulanan</h3><p>Buku kas siap cetak, atau unduh sebagai file untuk Excel.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PASIEN: aplikasi Nakesa Patient memakai database yang sama -->
+    <section id="pasien" class="section" aria-labelledby="pasien-title">
+      <div class="container split">
+        <div class="phone" role="img" aria-label="Tampilan aplikasi Nakesa Patient saat memilih jam praktik">
+          <div class="phone-screen">
+            <div class="papan papan-small">
+              <p class="papan-name">Praktik Bidan Sehati</p>
+              <p class="papan-line">Bidan Siti Aminah</p>
+              <p class="papan-status"><span></span> 1,2 km dari Anda</p>
+            </div>
+            <p class="phone-label">Pilih jam, Senin 28 Desember</p>
+            <div class="slots"><span class="is-off">08.00</span><span class="is-off">08.20</span><span class="is-on">08.40</span><span>09.00</span><span>09.20</span><span class="is-off">09.40</span></div>
+            <span class="button button-primary">Buat janji temu</span>
+          </div>
+        </div>
+        <div>
+          <h2 id="pasien-title">Pasien memesan dari HP, masuk ke buku janji Anda</h2>
+          <p class="lead">Nakesa Patient adalah aplikasi pendamping untuk pasien. Datanya tersambung langsung dengan praktik Anda di NAKESA.</p>
+          <ul class="checks">
+            <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#check"></use></svg> Mencari praktik terdekat, lengkap dengan layanan dan harganya</li>
+            <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#check"></use></svg> Memilih jam yang masih kosong, untuk diri sendiri atau keluarga</li>
+            <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#check"></use></svg> Menerima notifikasi saat Anda mengonfirmasi, menolak, atau mengubah jadwal</li>
+            <li><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#check"></use></svg> Diingatkan sehari dan satu jam sebelum waktunya</li>
+          </ul>
+          <p class="note">Pasien tanpa aplikasi tetap bisa memesan lewat link atau QR booking Anda.</p>
         </div>
       </div>
     </section>
 
-    <!-- PRAKTIK -->
+    <!-- PRAKTIK: langkah memulai (memang berurutan) -->
     <section id="praktik" class="section section-soft" aria-labelledby="praktik-title">
       <div class="container practice-layout">
-        <article>
-          <p class="eyebrow">Untuk tenaga kesehatan</p>
-          <h2 id="praktik-title">Dibuat untuk praktik mandiri yang lebih terorganisir</h2>
-          <p class="lead">NAKESA dapat digunakan oleh berbagai tenaga kesehatan, termasuk bidan, dokter, perawat, dan profesi kesehatan lainnya.</p>
-          <div class="role-list" aria-label="Contoh pengguna NAKESA">
-            <span class="tag tag-clay">🤰 Bidan</span>
-            <span class="tag tag-blue">🩺 Dokter</span>
-            <span class="tag tag-green">💉 Perawat</span>
-            <span class="tag tag-purple">➕ Nakes lain</span>
-          </div>
-        </article>
-
-        <ol class="steps-card" aria-label="Alur penggunaan NAKESA">
-          <li>
-            <span class="step-number">1</span>
-            <div><strong>Catat pasien</strong><p>Data pasien tersimpan rapi.</p></div>
-          </li>
-          <li>
-            <span class="step-number">2</span>
-            <div><strong>Layani &amp; periksa</strong><p>Pemeriksaan dan tindakan tercatat.</p></div>
-          </li>
-          <li>
-            <span class="step-number">3</span>
-            <div><strong>Kelola praktik</strong><p>Obat, keuangan, jadwal, dan laporan terpantau.</p></div>
-          </li>
+        <div>
+          <h2 id="praktik-title">Siap menerima pasien hari ini juga</h2>
+          <p class="lead">Untuk bidan, dokter umum, dokter gigi, dokter spesialis, perawat, fisioterapis, psikolog, dan ahli gizi. Pilihan layanan menyesuaikan profesi Anda.</p>
+          <a class="button button-primary button-large" href="signup.html">Buat akun gratis</a>
+        </div>
+        <ol class="steps-card" aria-label="Langkah memulai NAKESA">
+          <li><span class="step-number">1</span><div><h3>Buat akun</h3><p>Isi nama dan pilih profesi Anda.</p></div></li>
+          <li><span class="step-number">2</span><div><h3>Pasang papan praktik</h3><p>Nomor SIP, jam buka, layanan, dan harga.</p></div></li>
+          <li><span class="step-number">3</span><div><h3>Bagikan ke pasien</h3><p>Kirim link booking, cetak QR, atau tampilkan praktik di aplikasi pasien.</p></div></li>
         </ol>
       </div>
     </section>
 
-    <!-- TENTANG -->
+    <!-- TENTANG: siapa yang bisa melihat data -->
     <section id="tentang" class="section" aria-labelledby="tentang-title">
       <div class="container about-grid">
-        <article>
-          <p class="eyebrow">Tentang NAKESA</p>
-          <h2 id="tentang-title">Asisten digital untuk praktik tenaga kesehatan</h2>
-          <p class="lead">NAKESA menyatukan pencatatan pasien, pelayanan, persediaan, dan administrasi agar tenaga kesehatan dapat fokus memberikan layanan.</p>
-          <a class="button button-primary button-large" href="welcome.html">Coba sekarang <span aria-hidden="true">→</span></a>
-        </article>
-        <div class="stats-card" aria-label="Ringkasan kemampuan NAKESA">
-          <div><strong>6+</strong><span>Modul utama</span></div>
-          <div><strong>1</strong><span>Sistem terpusat</span></div>
-          <div><strong>Multi</strong><span>Profesi nakes</span></div>
+        <div>
+          <h2 id="tentang-title">Data pasien hanya terbuka untuk praktik Anda</h2>
+          <p class="lead">Aturan aksesnya dipasang di database, bukan hanya disembunyikan di tampilan.</p>
         </div>
+        <dl class="facts">
+          <div><dt>Praktik lain</dt><dd>Tidak bisa membuka pasien, resep, obat, maupun keuangan Anda.</dd></div>
+          <div><dt>Pasien</dt><dd>Hanya melihat nama praktik, nomor SIP, alamat, jadwal, layanan, dan harga yang Anda tampilkan.</dd></div>
+          <div><dt>Pasien lain</dt><dd>Hanya tahu sebuah jam sudah terisi, tanpa nama pemesannya.</dd></div>
+        </dl>
       </div>
     </section>
   </main>
@@ -186,18 +216,19 @@
     <div class="container footer-content">
       <div>
         <a class="brand" href="#beranda">
-          <span class="brand-mark" aria-hidden="true">✚</span>
+          <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span>
           <span>NAKESA</span>
         </a>
-        <p>Asisten digital untuk mengelola aktivitas praktik tenaga kesehatan.</p>
+        <p>Aplikasi praktik mandiri untuk tenaga kesehatan.</p>
         <p class="copyright">© <span id="tahun">2026</span> NAKESA</p>
       </div>
-      <div class="footer-links">
+      <nav class="footer-links" aria-label="Link footer">
         <a href="#fitur">Fitur</a>
-        <a href="#praktik">Praktik</a>
-        <a href="#tentang">Tentang</a>
-        <a href="../layanan/">Layanan &amp; Harga</a>
-      </div>
+        <a href="../layanan/">Layanan &amp; harga</a>
+        <a href="../php/praktik.php">Contoh praktik</a>
+        <a href="../php/privasi.php">Kebijakan privasi</a>
+        <a href="login.html">Masuk</a>
+      </nav>
     </div>
   </footer>
 </body>

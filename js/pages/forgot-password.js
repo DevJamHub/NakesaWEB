@@ -3,12 +3,12 @@ import { friendlyError } from '../errors.js';
 import { clearAlert, redirectIfSignedIn, setLoading, showAlert, validateFields } from '../ui.js';
 import { validateEmail } from '../validation.js';
 
-redirectIfSignedIn();
-
 const form = document.getElementById('forgot-form');
 const email = document.getElementById('email');
 const submit = document.getElementById('submit');
 const alertBox = document.getElementById('alert');
+
+redirectIfSignedIn(alertBox);
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

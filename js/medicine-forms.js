@@ -1,5 +1,6 @@
 // Pop-up forms shared by the medicine list (medicines.html) and one medicine (medicine.html):
 // add / edit a medicine, and record stock coming in. The dialogs are built on first use.
+import { icon } from './icons.js';
 import { api, insertRow, updateRow } from './db.js';
 import { bindRupiahInput, escapeHtml, parseRupiah, todayISO } from './format.js';
 import { DRUG_CLASS } from './practice-utils.js';
@@ -41,8 +42,8 @@ function buildMedicineDialog() {
   medicineDialog.innerHTML = `
     <form class="dialog-form" id="med-form" novalidate>
       <div class="dialog-head">
-        <h2 id="med-title">Tambah Obat</h2>
-        <button type="button" class="dialog-close" data-close aria-label="Tutup">✕</button>
+        <h2 id="med-title">Tambah obat</h2>
+        <button type="button" class="dialog-close" data-close aria-label="Tutup">${icon('x')}</button>
       </div>
       <div class="form-error" id="med-error" role="alert" hidden></div>
 
@@ -168,7 +169,7 @@ export function openMedicineForm({ medicine = null, categories, suppliers = [], 
   approve.disabled = !admin;
   medicineDialog.querySelector('#med-approve-row').hidden = !admin && !medicine?.use_in_service;
   medicineDialog.querySelector('#med-initial').hidden = Boolean(medicine);
-  medicineDialog.querySelector('#med-title').textContent = medicine ? 'Edit Obat' : 'Tambah Obat';
+  medicineDialog.querySelector('#med-title').textContent = medicine ? 'Ubah obat' : 'Tambah obat';
   errorBox.hidden = true;
 
   return new Promise((resolve) => {
@@ -247,10 +248,10 @@ function buildStockDialog() {
     <form class="dialog-form" novalidate>
       <div class="dialog-head">
         <div>
-          <h2 id="stock-title">📥 Stok Masuk</h2>
+          <h2 id="stock-title">Stok masuk</h2>
           <p class="text-sm text-muted" id="stock-medicine"></p>
         </div>
-        <button type="button" class="dialog-close" data-close aria-label="Tutup">✕</button>
+        <button type="button" class="dialog-close" data-close aria-label="Tutup">${icon('x')}</button>
       </div>
       <div class="form-error" id="stock-error" role="alert" hidden></div>
       <div class="field">

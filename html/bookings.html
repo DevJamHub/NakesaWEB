@@ -6,6 +6,8 @@
   <meta name="description" content="Booking pasien NAKESA.">
   <meta name="theme-color" content="#faf9f5">
   <title>Booking — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -17,13 +19,12 @@
   <nav class="app-nav" id="app-nav" aria-label="Menu utama" hidden></nav>
 
   <main class="app-main" id="app-main" hidden>
-    <div class="mb-7 flex flex-wrap items-end justify-between gap-3">
+    <div class="page-head">
       <div>
-        <div class="mb-3 text-5xl leading-none" aria-hidden="true">📅</div>
-        <h1>Booking Pasien</h1>
-        <p class="mt-1 text-muted">Booking online dan janji temu manual.</p>
+        <h1>Booking</h1>
+        <p>Dari aplikasi pasien, link booking, dan yang Anda catat sendiri.</p>
       </div>
-      <button type="button" class="btn btn-primary" id="add">＋ Booking Manual</button>
+      <button type="button" class="btn btn-primary" id="add"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg> Tambah booking</button>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Filter booking">
@@ -40,8 +41,8 @@
   <dialog id="booking-dialog" aria-labelledby="booking-title">
     <form class="dialog-form" id="booking-form" novalidate>
       <div class="dialog-head">
-        <h2 id="booking-title">Booking Manual</h2>
-        <button type="button" class="dialog-close" data-close aria-label="Tutup">✕</button>
+        <h2 id="booking-title">Tambah booking</h2>
+        <button type="button" class="dialog-close" data-close aria-label="Tutup"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#x"></use></svg></button>
       </div>
       <div id="booking-error" class="form-error" role="alert" hidden></div>
       <div class="field">
@@ -72,7 +73,7 @@
         <textarea class="input" id="complaint" name="complaint" maxlength="500" rows="2"></textarea>
       </div>
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary btn-big" id="booking-save">Simpan Booking</button>
+        <button type="submit" class="btn btn-primary btn-big" id="booking-save">Simpan booking</button>
       </div>
     </form>
   </dialog>
@@ -82,7 +83,7 @@
     <form class="dialog-form" id="done-form" novalidate>
       <div class="dialog-head">
         <h2 id="done-title">Selesai dilayani</h2>
-        <button type="button" class="dialog-close" data-close aria-label="Tutup">✕</button>
+        <button type="button" class="dialog-close" data-close aria-label="Tutup"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#x"></use></svg></button>
       </div>
       <p class="text-muted" id="done-desc"></p>
       <div id="done-error" class="form-error" role="alert" hidden></div>
@@ -97,7 +98,7 @@
         <span class="switch-track" aria-hidden="true"></span>
       </label>
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-success btn-big" id="done-save">✓ Tandai Selesai</button>
+        <button type="submit" class="btn btn-primary btn-big" id="done-save">Tandai selesai</button>
       </div>
     </form>
   </dialog>

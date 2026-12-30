@@ -11,7 +11,7 @@ class MedicineController
     public function __construct(Account $account)
     {
         $this->account = $account;
-        $this->inventory = new Inventory($account);
+        $this->inventory = $account->inventory();
     }
 
     /** Semua obat beserta stok dan statusnya ("menipis", "akan kedaluwarsa", …), urut nama. */
@@ -61,7 +61,7 @@ class MedicineController
         return ['added' => $this->inventory->addExamples()];
     }
 
-    /** Kategori obat bawaan (sama untuk semua praktik). */
+    /** Kategori obat, urut sort_order lalu nama. */
     public function categories(): array
     {
         return $this->inventory->categories();
@@ -70,7 +70,7 @@ class MedicineController
     /** Supplier aktif, urut nama. */
     public function suppliers(): array
     {
-        return sortRows($this->account->table('suppliers')->where(fn ($s) => $s['is_active']), [['name', 'asc']]);
+        return $this->account->table('suppliers')->query([['is_active', '=', true]], [['name', 'asc']]);
     }
 
     public function addSupplier(array $input): array

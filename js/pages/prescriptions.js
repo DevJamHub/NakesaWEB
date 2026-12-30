@@ -4,6 +4,7 @@
 import { PAGES } from '../config.js';
 import { api, deleteRow, insertRow, updateRow } from '../db.js';
 import { escapeHtml, formatDate, waLink } from '../format.js';
+import { icon } from '../icons.js';
 import { DRUG_CLASS, STOCK_STATUS, medicineDetail } from '../practice-utils.js';
 import { canManage, practiceRole } from '../roles.js';
 import {
@@ -26,7 +27,7 @@ let patients = [];
 let statusFilter = 'all';
 
 if (!canManage(role)) {
-  list.innerHTML = `<div class="empty-state"><p class="empty-icon" aria-hidden="true">🔒</p>
+  list.innerHTML = `<div class="empty-state"><p class="empty-icon">${icon('lock')}</p>
     <p class="muted">Resep adalah data klinis. Hanya admin dan tenaga kesehatan yang bisa melihat dan membuatnya.</p></div>`;
 } else {
   $('add').hidden = false;
@@ -71,8 +72,8 @@ function render() {
   const shown = prescriptions.filter((rx) => (statusFilter === 'all' || rx.status === statusFilter)
     && (!q || rx.patient_name.toLowerCase().includes(q)));
   if (!shown.length) {
-    list.innerHTML = `<div class="empty-state"><p class="empty-icon" aria-hidden="true">📝</p>
-      <p class="muted">${prescriptions.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep. Tekan “Buat Resep” untuk mencatat obat yang diberikan ke pasien.'}</p></div>`;
+    list.innerHTML = `<div class="empty-state"><p class="empty-icon">${icon('clipboard-list')}</p>
+      <p class="muted">${prescriptions.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep. Tekan “Buat resep” untuk mencatat obat yang diberikan ke pasien.'}</p></div>`;
     return;
   }
   list.innerHTML = `
@@ -90,7 +91,7 @@ function render() {
           <td data-label="Status"><span class="badge badge-${STATUS[rx.status].tone}">${STATUS[rx.status].label}</span></td>
           <td class="cell-actions"><div class="row-actions">
             <button type="button" class="btn btn-ghost btn-small" data-open="${rx.id}">Detail</button>
-            ${rx.status === 'draft' ? `<button type="button" class="btn btn-ghost btn-small" data-edit="${rx.id}">✏️ Lanjutkan</button>` : ''}
+            ${rx.status === 'draft' ? `<button type="button" class="btn btn-ghost btn-small" data-edit="${rx.id}">${icon('pencil')} Lanjutkan</button>` : ''}
           </div></td>
         </tr>`).join('')}</tbody>
     </table>`;
@@ -112,16 +113,16 @@ function showDetail(rx) {
   let footer = '';
   if (rx.status === 'draft') {
     footer = `
-      <button type="button" class="btn btn-success" data-act="complete">✓ Selesaikan &amp; kurangi stok</button>
-      <button type="button" class="btn btn-ghost" data-act="edit">✏️ Lanjutkan mengisi</button>
+      <button type="button" class="btn btn-primary" data-act="complete">Selesaikan &amp; kurangi stok</button>
+      <button type="button" class="btn btn-ghost" data-act="edit">${icon('pencil')} Lanjutkan mengisi</button>
       <div class="two-cols">
         <button type="button" class="btn btn-danger-ghost" data-act="cancel">Batalkan</button>
         <button type="button" class="btn btn-danger-ghost" data-act="delete">Hapus draf</button>
       </div>`;
   } else if (rx.status === 'selesai' && patient?.phone) {
     footer = `<a class="btn btn-wa" target="_blank" rel="noopener"
-      href="${waLink(patient.phone, `Halo ${rx.patient_name}, berikut aturan pakai obat dari ${practice.name}:\n${instructions}\nSemoga lekas sehat 🙏`)}">
-      💬 Kirim aturan pakai ke WhatsApp pasien</a>`;
+      href="${waLink(patient.phone, `Halo ${rx.patient_name}, berikut aturan pakai obat dari ${practice.name}:\n${instructions}\nSemoga lekas sehat.`)}">
+      ${icon('message-circle')} Kirim aturan pakai ke WhatsApp pasien</a>`;
   }
   const popup = openPopup({
     title: rx.patient_name,
@@ -130,7 +131,7 @@ function showDetail(rx) {
         <span class="badge badge-${STATUS[rx.status].tone}">${STATUS[rx.status].label}</span>
         <span class="text-sm text-muted">${when(rx)}</span>
       </div>
-      ${rx.notes ? `<div class="note-box">📋 ${escapeHtml(rx.notes)}</div>` : ''}
+      ${rx.notes ? `<div class="note-box">${escapeHtml(rx.notes)}</div>` : ''}
       <div class="grid gap-2">${items.map((i) => `
         <div class="rx-item">
           <div class="rx-item-head">
@@ -154,8 +155,8 @@ function showDetail(rx) {
       return;
     }
     const ok = await confirmDialog(act === 'delete'
-      ? { icon: '🗑️', title: 'Hapus draf resep ini?', message: 'Draf dihapus permanen. Stok tidak berubah.', confirmLabel: 'Ya, hapus' }
-      : { icon: '⛔', title: 'Batalkan resep ini?', message: 'Resep ditandai batal dan tidak bisa diselesaikan. Stok tidak berubah.', confirmLabel: 'Ya, batalkan' });
+      ? { icon: 'trash-2', title: 'Hapus draf resep ini?', message: 'Draf dihapus permanen. Stok tidak berubah.', confirmLabel: 'Ya, hapus' }
+      : { icon: 'circle-x', title: 'Batalkan resep ini?', message: 'Resep ditandai batal dan tidak bisa diselesaikan. Stok tidak berubah.', confirmLabel: 'Ya, batalkan' });
     if (!ok) return;
     try {
       if (act === 'delete') await deleteRow('prescriptions', rx.id);
@@ -171,7 +172,7 @@ function showDetail(rx) {
 /** Ask, then complete a saved prescription. Resolves true when the stock was taken. */
 async function complete(prescriptionId) {
   const ok = await confirmDialog({
-    icon: '💊', title: 'Selesaikan resep & kurangi stok?',
+    icon: 'pill', title: 'Selesaikan resep & kurangi stok?',
     message: 'Stok berkurang otomatis, mulai dari batch dengan tanggal kedaluwarsa terdekat. Resep yang selesai tidak bisa diubah lagi. '
       + 'Pastikan pemberian obat sesuai kewenangan, SOP, dan indikasi klinis.',
     confirmLabel: 'Ya, selesaikan', tone: 'success',
@@ -208,7 +209,7 @@ function openForm(rx = null, prefill = {}) {
   errorBox.hidden = true;
   $('rx-search').value = '';
   picker.hidden = true;
-  $('rx-title').textContent = rx ? 'Lanjutkan Resep' : 'Buat Resep';
+  $('rx-title').textContent = rx ? 'Lanjutkan resep' : 'Buat resep';
   dialog.showModal();
   form.patient_name.focus();
 }
@@ -226,7 +227,7 @@ function renderPicker() {
   picker.hidden = false;
   if (!matches.length) {
     picker.innerHTML = `<p class="px-3 py-2 text-sm text-muted">Obat tidak ditemukan. Tambahkan dulu di
-      <a href="${PAGES.medicines}">Database Obat</a>.</p>`;
+      <a href="${PAGES.medicines}">menu Obat</a>.</p>`;
     return;
   }
   picker.innerHTML = matches.map((m) => {
@@ -290,7 +291,7 @@ function addItem(medicine, values = {}) {
         ${drugClass ? `<span class="badge badge-${drugClass.tone} ml-1">${drugClass.label}</span>` : ''}
         <span class="cell-sub">${escapeHtml(medicineDetail(medicine) || medicine.unit)} · stok ${medicine.stock} ${escapeHtml(medicine.unit)}</span>
       </div>
-      <button type="button" class="dialog-close" data-remove aria-label="Hapus ${escapeHtml(medicine.generic_name)} dari resep">✕</button>
+      <button type="button" class="dialog-close" data-remove aria-label="Hapus ${escapeHtml(medicine.generic_name)} dari resep">${icon('x')}</button>
     </div>
     <div class="grid gap-3 sm:grid-cols-3">
       ${field('dose', 'Dosis *', 'maxlength="60" placeholder="Contoh: 1 tablet"')}

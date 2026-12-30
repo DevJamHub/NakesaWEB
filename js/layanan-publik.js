@@ -57,3 +57,32 @@ export function toKartu(item, index = 0) {
       : null,
   };
 }
+
+/* ---------- Di server (api/layanan-publik.php): kisaran harga dari semua praktik yang tampil di Nakesa Patient ---------- */
+
+/** "Rp 75.000", "Rp 75.000–80.000" (kisaran beberapa praktik), atau "Tanya ke praktik". */
+export function hargaText(min, max = min) {
+  if (min == null) return 'Tanya ke praktik';
+  return max > min ? `${rupiah(min)}–${rupiah(max).replace('Rp ', '')}` : rupiah(min);
+}
+
+/**
+ * Daftar layanan → satu kelompok per profesi, profesi dengan layanan terbanyak lebih dulu.
+ * Layanan yang ditawarkan beberapa profesi (misalnya Rawat Luka) muncul di setiap profesinya.
+ */
+export function perProfesi(items) {
+  const kelompok = new Map();
+  for (const item of items) {
+    for (const profesi of item.profesi ?? []) {
+      if (!kelompok.has(profesi)) kelompok.set(profesi, []);
+      kelompok.get(profesi).push({
+        nama: String(item.nama ?? '').trim(),
+        durasi: durasiText(item.durasi_menit),
+        harga: hargaText(item.harga, item.harga_maks ?? item.harga),
+      });
+    }
+  }
+  return [...kelompok]
+    .map(([profesi, layanan]) => ({ profesi, layanan: layanan.sort((a, b) => a.nama.localeCompare(b.nama, 'id')) }))
+    .sort((a, b) => b.layanan.length - a.layanan.length || a.profesi.localeCompare(b.profesi, 'id'));
+}

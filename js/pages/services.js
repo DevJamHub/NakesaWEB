@@ -2,6 +2,7 @@
 // duration. A practice without services of its own offers its profession's standard ones.
 import { deleteRow, insertRow, updateRow } from '../db.js';
 import { bindRupiahInput, escapeHtml, parseRupiah } from '../format.js';
+import { icon } from '../icons.js';
 import { DURATIONS, durationLabel, loadServices, priceLabel, serviceCardHtml } from '../patient-preview.js';
 import { professionOf } from '../professions.js';
 import { canManage, isAdmin, practiceRole } from '../roles.js';
@@ -22,14 +23,14 @@ $('add').addEventListener('click', () => openForm());
 const listing = $('listing');
 listing.classList.toggle('is-on', practice.is_listed);
 listing.innerHTML = `
-  <span class="np-strip-icon" aria-hidden="true">📱</span>
+  <span class="np-strip-icon">${icon('smartphone')}</span>
   <span class="min-w-0 flex-1">
     <strong>${practice.is_listed ? 'Praktik Anda tampil di Nakesa Patient' : 'Praktik belum tampil di Nakesa Patient'}</strong>
     <small>${practice.is_listed
     ? 'Pasien memilih salah satu layanan di bawah saat membuat janji temu.'
     : 'Siapkan layanan di sini, lalu nyalakan “Tampil di aplikasi pasien” di menu Praktik.'}</small>
   </span>
-  <span class="np-strip-go">${practice.is_listed ? 'Atur' : 'Nyalakan'} →</span>`;
+  <span class="np-strip-go">${practice.is_listed ? 'Atur' : 'Nyalakan'}</span>`;
 
 async function load() {
   try {
@@ -49,9 +50,9 @@ function render() {
   }
   const visible = services.filter((s) => s.is_active).length;
   content.innerHTML = `
-    <p class="mb-3 text-sm text-muted">${services.length} layanan · <strong class="text-ink">${visible}</strong> tampil ke pasien</p>
+    <p class="mb-3 text-sm text-muted">${services.length} layanan, <strong class="text-ink">${visible}</strong> tampil ke pasien</p>
     <div class="list">${services.map(item).join('')}</div>
-    ${manage ? '<p class="field-hint mt-4">Urutan di sini sama dengan urutan yang dilihat pasien. Pakai ↑ ↓ untuk mengatur.</p>' : ''}`;
+    ${manage ? '<p class="field-hint mt-4">Urutan di sini sama dengan urutan yang dilihat pasien. Pakai tombol panah untuk mengatur.</p>' : ''}`;
 }
 
 function starter() {
@@ -68,8 +69,8 @@ function starter() {
         </div>
         ${manage ? `
           <div class="mt-2 flex flex-wrap justify-center gap-2.5">
-            <button type="button" class="btn btn-primary" data-action="defaults">✨ Pakai ${names.length} layanan standar</button>
-            <button type="button" class="btn btn-ghost" data-action="add">＋ Buat sendiri</button>
+            <button type="button" class="btn btn-primary" data-action="defaults">Pakai ${names.length} layanan standar</button>
+            <button type="button" class="btn btn-ghost" data-action="add">${icon('plus')} Buat sendiri</button>
           </div>` : ''}
         <p class="field-hint">Harga boleh dikosongkan. Pasien akan melihat “Tanya harga ke praktik”.</p>
       </div>
@@ -79,7 +80,7 @@ function starter() {
 function item(s, index) {
   const tools = manage ? `
     <div class="item-actions">
-      <button type="button" class="btn btn-ghost btn-small" data-action="edit" data-id="${s.id}">✏️ Ubah</button>
+      <button type="button" class="btn btn-ghost btn-small" data-action="edit" data-id="${s.id}">${icon('pencil')} Ubah</button>
       <button type="button" class="btn btn-ghost btn-small" data-action="move" data-step="-1" data-id="${s.id}"
         aria-label="Pindah ke atas" ${index === 0 ? 'disabled' : ''}>↑</button>
       <button type="button" class="btn btn-ghost btn-small" data-action="move" data-step="1" data-id="${s.id}"
@@ -95,8 +96,8 @@ function item(s, index) {
             <div class="item-title">${escapeHtml(s.name)}</div>
             ${s.description ? `<div class="item-sub">${escapeHtml(s.description)}</div>` : ''}
             <div class="mt-1.5 flex flex-wrap gap-1.5">
-              <span class="badge ${s.price === null ? 'badge-gray' : 'badge-green'}">💰 ${priceLabel(s.price)}</span>
-              <span class="badge badge-blue">⏱ ${durationLabel(s.duration_minutes)}</span>
+              <strong class="text-[15px] ${s.price === null ? 'font-medium text-muted' : 'text-ink'}">${priceLabel(s.price)}</strong>
+              <span class="text-[15px] text-muted">${durationLabel(s.duration_minutes)}</span>
               ${s.is_active ? '' : '<span class="badge badge-orange">Disembunyikan</span>'}
             </div>
           </div>
@@ -171,7 +172,7 @@ async function move(s, step) {
 
 async function remove(s) {
   const ok = await confirmDialog({
-    icon: '🗑️',
+    icon: 'trash-2',
     title: `Hapus “${s.name}”?`,
     message: 'Janji temu yang sudah ada tetap tersimpan. Jika hanya ingin menyembunyikan sementara, matikan “Tampil”.',
     confirmLabel: 'Ya, hapus',
@@ -197,8 +198,8 @@ function buildDialog() {
   dialog.innerHTML = `
     <form class="dialog-form" id="svc-form" novalidate>
       <div class="dialog-head">
-        <h2 id="svc-title">Tambah Layanan</h2>
-        <button type="button" class="dialog-close" data-close aria-label="Tutup">✕</button>
+        <h2 id="svc-title">Tambah layanan</h2>
+        <button type="button" class="dialog-close" data-close aria-label="Tutup">${icon('x')}</button>
       </div>
       <div class="form-error" id="svc-error" role="alert" hidden></div>
       <div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
@@ -238,7 +239,7 @@ function buildDialog() {
         </aside>
       </div>
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary btn-big" id="svc-save">Simpan Layanan</button>
+        <button type="submit" class="btn btn-primary btn-big" id="svc-save">Simpan layanan</button>
       </div>
     </form>`;
   document.body.append(dialog);
@@ -289,7 +290,7 @@ function renderPreview() {
     description: values.description,
     price: values.price === null ? null : parseRupiah(values.price),
     duration_minutes: Number(values.duration_minutes) || 30,
-  }) + (form.is_active.checked ? '' : '<p class="pp-hidden-note">🙈 Disembunyikan dari pasien</p>');
+  }) + (form.is_active.checked ? '' : `<p class="pp-hidden-note">Disembunyikan dari pasien</p>`);
 }
 
 function openForm(service = null) {
@@ -300,7 +301,7 @@ function openForm(service = null) {
   const choices = DURATIONS.includes(minutes) ? DURATIONS : [...DURATIONS, minutes].sort((a, b) => a - b);
   dialog.querySelector('#svc-durations').innerHTML = choices.map((m) => `
     <label class="choice"><input type="radio" name="duration_minutes" value="${m}"><span>${durationLabel(m)}</span></label>`).join('');
-  dialog.querySelector('#svc-title').textContent = service ? 'Ubah Layanan' : 'Tambah Layanan';
+  dialog.querySelector('#svc-title').textContent = service ? 'Ubah layanan' : 'Tambah layanan';
   dialog.querySelector('#svc-error').hidden = true;
   fillForm(form, {
     name: service?.name,

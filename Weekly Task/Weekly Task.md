@@ -3,22 +3,25 @@
 Catatan dan analisis tugas mingguan mata kuliah **Pemrograman Web**, diterapkan ke aplikasi NAKESA (manajemen praktik mandiri tenaga kesehatan).
 Di slide, contoh latihannya memakai aplikasi *PresidentKu*; di sini setiap task diterapkan ke NAKESA.
 
-| Week | Materi | Diterapkan di NAKESA |
-|---|---|---|
-| [1](#week-1--kickoff-define-your-product) | Kickoff: Define Your Product | Product Canvas, repository GitHub, halaman pertama |
-| [2](#week-2--html--css-sprint-01) | HTML & CSS | 18 halaman HTML semantic + responsive |
-| [3](#week-3--javascript-dom--tailwind-sprint-02) | JavaScript, DOM & Tailwind | Interaksi halaman Keuangan, Tailwind, JavaScript Beranda |
-| [4](#week-4--rest-api--fetch-api-sprint-03) | REST API & Fetch API | Libur nasional di Beranda + semua data lewat `fetch` |
-| [5](#week-5--php-prosedural-sprint-04) | PHP Prosedural (server-side) | Halaman Profil Praktik dan Fitur & Profesi dibuat PHP |
-| [6](#week-6--php-oop-sprint-05) | PHP OOP | Class Model aplikasi + object profil praktik |
-| [7](#week-7--mvc-sprint-06) | MVC | Model / View / Controller untuk aplikasi dan profil praktik |
-| 8 | — | Tidak ada materi/tugas (di slide Week 9, urutan materinya Week 7 → Week 9) |
-| [9](#week-9--laravel--crud--database-sprint-07) | Laravel + CRUD + Database | CRUD Layanan & Harga dengan Laravel + MySQL |
-| [10](#week-10--controller-routing--validation-sprint-08) | Controller, Routing & Validation | CRUD Layanan lewat Controller, validasi `LayananRequest`, REST API `/api/layanan` |
-| [11](#week-11--jwt-authentication-sprint-09) | JWT Authentication | Login `POST /api/login` → JWT, `/api/layanan` dilindungi JWT middleware, diuji di Postman |
-| [12](#week-12--file-storage--file-upload-sprint-10) | File Storage & File Upload | Gambar layanan: kolom `gambar`, upload + validasi (gambar, maks. 2 MB), file di `storage/app/public/layanan`, tampil di daftar Layanan |
-| [13](#week-13--cors--api-integration-sprint-11) | CORS & API Integration | `config/cors.php` untuk origin `localhost:3000`; halaman frontend `html/layanan-api.html`: login JWT + CRUD Layanan lewat `/api/layanan` |
-| [14](#week-14--seo--frontend-optimization-sprint-12) | SEO & Frontend Optimization | Halaman publik `/layanan/` dari `GET /api/layanan-publik`: title/meta, heading & semantic HTML, URL deskriptif, gambar (alt, ukuran, lazy), `robots.txt`, `sitemap.xml`, canonical, uji Lighthouse |
+| Week | Materi | Dikerjakan | Diterapkan di NAKESA |
+|---|---|---|---|
+| [1](#week-1--kickoff-define-your-product) | Kickoff: Define Your Product | Sigit & Bayhaqy | Product Canvas, repository GitHub, halaman pertama |
+| [2](#week-2--html--css-sprint-01) | HTML & CSS | Bayhaqy | 18 halaman HTML semantic + responsive |
+| [3](#week-3--javascript-dom--tailwind-sprint-02) | JavaScript, DOM & Tailwind | Bayhaqy | Interaksi halaman Keuangan, Tailwind, JavaScript Beranda |
+| [4](#week-4--rest-api--fetch-api-sprint-03) | REST API & Fetch API | Bayhaqy | Libur nasional di Beranda + semua data lewat `fetch` |
+| [5](#week-5--php-prosedural-sprint-04) | PHP Prosedural (server-side) | Sigit (Profil Praktik), Bayhaqy (Fitur & Profesi) | Halaman Profil Praktik dan Fitur & Profesi dibuat PHP |
+| [6](#week-6--php-oop-sprint-05) | PHP OOP | Sigit | Class Model aplikasi + object profil praktik |
+| [7](#week-7--mvc-sprint-06) | MVC | Sigit | Model / View / Controller untuk aplikasi dan profil praktik |
+| 8 | — | — | Tidak ada materi/tugas (di slide Week 9, urutan materinya Week 7 → Week 9) |
+| [9](#week-9--laravel--crud--database-sprint-07) | Laravel + CRUD + Database | Sigit | CRUD Layanan & Harga dengan Laravel + MySQL |
+| [10](#week-10--controller-routing--validation-sprint-08) | Controller, Routing & Validation | Bayhaqy | CRUD Layanan lewat Controller, validasi `LayananRequest`, REST API `/api/layanan` |
+| [11](#week-11--jwt-authentication-sprint-09) | JWT Authentication | Bayhaqy | Login `POST /api/login` → JWT, `/api/layanan` dilindungi JWT middleware, diuji di Postman |
+| [12](#week-12--file-storage--file-upload-sprint-10) | File Storage & File Upload | Bayhaqy | Gambar layanan: kolom `gambar`, upload + validasi (gambar, maks. 2 MB), file di `storage/app/public/layanan`, tampil di daftar Layanan |
+| [13](#week-13--cors--api-integration-sprint-11) | CORS & API Integration | Sigit | `config/cors.php` untuk origin `localhost:3000`; halaman frontend `html/layanan-api.html`: login JWT + CRUD Layanan lewat `/api/layanan` |
+| [14](#week-14--seo--frontend-optimization-sprint-12) | SEO & Frontend Optimization | Bayhaqy | Halaman publik `/layanan/` dari `GET /api/layanan-publik`: title/meta, heading & semantic HTML, URL deskriptif, gambar (alt, ukuran, lazy), `robots.txt`, `sitemap.xml`, canonical, uji Lighthouse |
+| [Akhir](#pengembangan-akhir--integrasi-supabase--persiapan-deployment) | Pengembangan akhir, menuju Week 15 (Deployment) | Sigit & Bayhaqy | Data pindah ke Supabase yang sama dengan aplikasi Nakesa Patient, notifikasi ke HP pasien, tampilan baru, dan server produksi siap dipasang |
+
+Kolom **Dikerjakan** diambil dari GitHub: assignee issue di milestone Week 1–7 (bagian Fitur & Profesi di Week 5 dari PR #74), dan pembuat pull request Week 9–14 (#90–#95).
 
 ### Menjalankan aplikasi NAKESA (untuk demo Week 1–7)
 
@@ -1545,3 +1548,88 @@ Slide Week 14 tidak memuat pertanyaan review; sebagai gantinya, audit halaman `/
 - **`check-refs.mjs` disesuaikan:** slide `week14.html` berisi contoh kode `src="gedung.webp"` sebagai teks, jadi file slide `Weekly Task/weekN.html` tidak ikut diperiksa. Pengecekan folder `View/` juga kini mengenali path Windows (`php\View\…`), sehingga `node .github/scripts/check-refs.mjs` di laptop Windows tidak lagi salah melaporkan `practice-page.php`.
 
 **Referensi:** [Google Search Central — SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [Google — Title links](https://developers.google.com/search/docs/appearance/title-link), [Google — Meta description / snippets](https://developers.google.com/search/docs/appearance/snippet), [Google — Canonical URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), [Google — robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro), [Google — Sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview), [Google — JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), [web.dev — Core Web Vitals](https://web.dev/articles/vitals), [web.dev — Browser-level image lazy loading](https://web.dev/articles/browser-level-image-lazy-loading), [MDN — `<img>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img), [WCAG 2.2 — Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+
+---
+
+## Pengembangan akhir — Integrasi Supabase & persiapan deployment
+
+**Materi:** belum ada slide Week 15. Bagian ini mencatat pekerjaan setelah Week 14 supaya NAKESA siap dipasang di internet. Begitu slide Week 15 keluar, jawab task-nya di bagian baru di bawah.
+
+### Menjelaskan prosesnya
+
+Sampai Week 14, data NAKESA disimpan di file JSON di laptop. Itu cukup untuk belajar, tapi tidak bisa dipakai bersama aplikasi pasien (Nakesa Patient, mata kuliah Pemrograman Mobile) dan tidak aman di server. Sekarang keduanya memakai satu database Supabase:
+
+```
+Nakesa Patient (HP) ──► Supabase (Postgres, Auth, RLS) ◄── NAKESA web (PHP)
+                              │
+                              └─► trigger ─► Expo Push ─► HP pasien
+```
+
+Class dari Week 6 dan 7 tetap dipakai. Class di `app/Supabase/` adalah turunannya dan hanya mengganti cara membaca dan menyimpan, jadi Controller hampir tidak berubah. Kalau `SUPABASE_URL` di `.env` kosong, aplikasi kembali ke mode demo JSON seperti di Week 1–7.
+
+### Bagian Sigit: server, database, dan deployment
+
+| Yang dikerjakan | File |
+|---|---|
+| Penyimpanan Supabase: 7 class turunan | [`app/Supabase/`](../app/Supabase/), [`app/env.php`](../app/env.php) |
+| Login dengan Supabase Auth, token di cookie HttpOnly | [`app/Supabase/SupabaseAuth.php`](../app/Supabase/SupabaseAuth.php) |
+| Migrasi: status ditolak, tanggal libur, booking keluarga, notifikasi, push, pindah jadwal | [`supabase/migrations/`](../supabase/migrations/) (enam file `20261225…`) |
+| API pindah jadwal, pesan ke pasien, tanggal libur, pemeriksaan server | [`api/bookings.php`](../api/bookings.php), [`api/practice_closures.php`](../api/practice_closures.php), [`api/health.php`](../api/health.php) |
+| Server produksi | [`Dockerfile`](../Dockerfile), [`render.yaml`](../render.yaml), [`docker/`](../docker/), [`.htaccess`](../.htaccess), panduan [`docs/deploy.md`](../docs/deploy.md) |
+| Akun dummy: 5 nakes dan 20 pasien | [`supabase/seed/`](../supabase/seed/) |
+
+### Bagian Bayhaqy: tampilan, halaman akun, dan halaman publik
+
+| Yang dikerjakan | File |
+|---|---|
+| Tampilan baru di semua halaman, mode terang dan gelap | [`js/tailwind-setup.js`](../js/tailwind-setup.js), [`css/index.css`](../css/index.css), [`html/`](../html/) |
+| Ikon dan huruf disimpan sendiri | [`js/icons.js`](../js/icons.js), [`img/icons.svg`](../img/icons.svg), [`fonts/`](../fonts/) |
+| Daftar, masuk, lupa kata sandi, dan Google | [`js/auth.js`](../js/auth.js), [`html/callback.html`](../html/callback.html), [`html/reset-password.html`](../html/reset-password.html) |
+| Pop-up ubah jadwal dan kirim notifikasi | [`js/booking-dialogs.js`](../js/booking-dialogs.js) |
+| `/layanan/` memakai harga dari praktik sungguhan | [`layanan/index.html`](../layanan/index.html), [`js/layanan-publik.js`](../js/layanan-publik.js), [`api/layanan-publik.php`](../api/layanan-publik.php) |
+| Kebijakan privasi untuk web dan aplikasi | [`php/privasi.php`](../php/privasi.php) |
+
+### Keputusan penting
+
+- **Row Level Security, bukan filter di PHP.** Setiap permintaan membawa token pengguna, dan database yang menentukan baris mana yang boleh dibaca. Kalau ada kesalahan di kode PHP, data praktik lain tetap tidak terbaca.
+- **Hanya *publishable key*.** Secret key tidak dipakai di mana pun, termasuk di server.
+- **Jam kosong dihitung di database.** Web, link booking, dan aplikasi pasien memakai fungsi yang sama, jadi satu jam tidak bisa dipesan dua kali.
+- **Push dikirim database.** Pasien tetap dikabari walaupun perubahannya dibuat dari web, aplikasi, atau langsung di database.
+- **Isi notifikasi tidak memuat keluhan, layanan, atau nama pasien**, karena bisa terbaca di layar kunci.
+- **Web oranye, aplikasi pasien hijau.** Warna NAKESA web kembali ke oranye bata seperti Week 1–14, sedangkan Nakesa Patient hijau, supaya pengguna langsung tahu sedang membuka yang mana. Semua warnanya token di [`js/tailwind-setup.js`](../js/tailwind-setup.js) dan [`css/index.css`](../css/index.css). Contoh layar aplikasi pasien di halaman web tetap hijau.
+- **CSS disusun sekali untuk produksi.** Tailwind Play CDN hanya dipakai di laptop. Dengan begitu server bisa memasang Content Security Policy yang hanya mengizinkan skrip dari NAKESA sendiri.
+
+### Cara mendemokan
+
+Siapkan `.env` (salin dari `.env.example`, isi *publishable key*), lalu `php -S localhost:8000 router.php`.
+
+1. Masuk sebagai `andi@nakesa.test`. Kata sandinya ada di `supabase/akun-dummy.local.md` di laptop anggota tim.
+2. Di HP, buka Nakesa Patient sebagai `pasien01@nakesa.test`, lalu buat janji di Klinik Sehat Pratama.
+3. Muat ulang halaman Booking di web: janjinya sudah ada dengan status *baru*. Tekan **Konfirmasi**.
+4. Buka menu booking itu, pilih **Ubah jadwal**, simpan jam lain. HP pasien menerima notifikasi "Jadwal janji temu berubah".
+5. Buka Supabase > Table Editor > `notifications` untuk menunjukkan barisnya, lalu `supabase/migrations/20261225071000_notifikasi_dan_push.sql` untuk menunjukkan trigger-nya.
+6. Ubah `SUPABASE_URL` menjadi kosong dan muat ulang: aplikasi kembali ke mode demo JSON tanpa mengubah satu Controller pun.
+
+### Yang sudah diperiksa
+
+- Unit test: 123 lolos (`node --test "tests/**/*.test.mjs"`), dan semua referensi file valid (`check-refs.mjs`).
+- Alur lengkap di browser (daftar, praktik, booking, pindah jadwal, resep, stok, keuangan) memakai salinan database lokal, di lebar HP dan laptop.
+- Aturan akses: praktik lain, pasien lain, dan pengunjung tanpa login tidak bisa membaca atau mengubah data yang bukan miliknya.
+
+### Persiapan pameran GitKarya
+
+| Persyaratan | Yang disiapkan |
+|---|---|
+| Data awal terisi | Data contoh `siti@nakesa.test` ditambah: transaksi 6 bulan, 5 resep, dan Paracetamol dengan dua batch untuk menunjukkan FEFO ([`app/data/contoh/`](../app/data/contoh/)) |
+| File SQL berisi tabel dan data | [`database/database.sql`](../database/database.sql), SQL standar yang isinya sama dengan data contoh |
+| README lengkap | Gambar tampilan, peran dan akun demo, cara menjalankan ([`README.md`](../README.md)) |
+| Tanpa alamat yang terpaku ke satu komputer | Alamat API Laravel mengikuti host halaman ([`js/laravel-api.js`](../js/laravel-api.js)); canonical dan sitemap diganti otomatis oleh [`docker/mulai.sh`](../docker/mulai.sh) saat dipasang |
+| Repo bersih | [`.gitignore`](../.gitignore) mengabaikan dependensi, hasil build, dan file rilis |
+
+### Belum dikerjakan
+
+- [ ] Mengunggah video ke Instagram (akun publik, mencantumkan gitkarya.rajatransform.com) dan menulis link-nya di README
+- [ ] Memasang di Render dan mengisi alamatnya di Supabase ([`docs/deploy.md`](../docs/deploy.md) langkah 1 dan 2)
+- [ ] SMTP sendiri, supaya pendaftar di luar tim menerima email konfirmasi
+- [ ] `php artisan test` dijalankan ulang di laptop (kode Laravel hanya berubah di satu file tampilan)
+- [ ] Perubahan sudah di-commit dan di-push

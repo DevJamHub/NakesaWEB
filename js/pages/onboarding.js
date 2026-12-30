@@ -39,6 +39,7 @@ function start({ profile, practice }) {
   form.practice_name.value = practice?.name ?? '';
   form.phone.value = practice?.phone ?? '';
   form.address.value = practice?.address ?? '';
+  form.sip_number.value = practice?.sip_number ?? '';
   form.specialty.value = practice?.specialty ?? '';
 
   form.addEventListener('change', (event) => {
@@ -60,7 +61,7 @@ function start({ profile, practice }) {
     steps.forEach((s) => (s.hidden = Number(s.dataset.step) !== n));
     document.querySelectorAll('.steps span').forEach((bar, i) => bar.classList.toggle('is-done', i < n));
     back.hidden = n === 1;
-    next.textContent = n === 3 ? 'Selesai, mulai pakai NAKESA' : 'Lanjut →';
+    next.textContent = n === 3 ? 'Selesai, mulai pakai NAKESA' : 'Lanjut';
     errorBox.hidden = true;
     steps[n - 1].querySelector('input:not([type=radio]), textarea')?.focus();
   }
@@ -99,6 +100,7 @@ function start({ profile, practice }) {
         name: practiceName,
         phone: form.phone.value.trim() || null,
         address: form.address.value.trim() || null,
+        sip_number: form.sip_number.value.trim() || null,
         specialty: document.getElementById('specialty-field').hidden ? null : form.specialty.value.trim() || null,
       };
       if (practice) await updateRow('practices', practice.id, practiceData);

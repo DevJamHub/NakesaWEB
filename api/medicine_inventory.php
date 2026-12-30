@@ -1,5 +1,5 @@
 <?php
-// Daftar obat beserta stok dan statusnya (pengganti view medicine_inventory) → MedicineController.
+// Daftar obat beserta stok dan statusnya (di Supabase: view medicine_inventory) → MedicineController.
 //   GET                       → semua obat, urut nama
 //   GET ?id=…                 → satu obat, atau null
 //   GET ?view=attention_count → {"count": 3}  obat aktif yang stoknya menipis/habis atau (akan) kedaluwarsa

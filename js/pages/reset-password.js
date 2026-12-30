@@ -1,22 +1,30 @@
-// Opened from the password-reset email, then the user chooses a new password.
-// Not reachable for now: sending that email needs an outside email service (PASSWORD_RESET in config.js).
+// Dibuka dari link "lupa kata sandi" di email (?code=… sekali pakai). Kodenya ditukar dulu dengan sesi login,
+// lalu pengguna membuat kata sandi baru.
 import { PAGES } from '../config.js';
-import { getSession, updatePassword } from '../auth.js';
+import { exchangeCode, getSession, updatePassword } from '../auth.js';
 import { friendlyError } from '../errors.js';
 import { clearAlert, initPasswordToggles, setLoading, showAlert, validateFields } from '../ui.js';
 import { validateConfirm, validatePassword } from '../validation.js';
 
-const session = await getSession();
+const code = new URLSearchParams(window.location.search).get('code');
+window.history.replaceState(null, '', window.location.pathname);
+
+let session = null;
+try {
+  if (code) await exchangeCode(code);
+  session = await getSession({ fresh: true });
+} catch (error) {
+  if (error.status >= 500 || error instanceof TypeError) {
+    document.getElementById('expired-text').textContent = friendlyError(error, 'reset');
+  }
+}
 
 document.getElementById('loader').hidden = true;
 document.getElementById('content').hidden = false;
+document.getElementById(session ? 'reset-card' : 'expired-card').hidden = false;
 
-if (!session) {
-  document.getElementById('expired-card').hidden = false;
-} else {
-  document.getElementById('reset-card').hidden = false;
+if (session) {
   initPasswordToggles();
-
   const form = document.getElementById('reset-form');
   const password = document.getElementById('password');
   const confirm = document.getElementById('confirm');

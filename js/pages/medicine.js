@@ -3,9 +3,10 @@
 import { PAGES } from '../config.js';
 import { api, deleteRow, updateRow } from '../db.js';
 import { escapeHtml, formatDate, rupiah, todayISO } from '../format.js';
+import { icon } from '../icons.js';
 import { loadCategories, loadSuppliers, openMedicineForm, openStockIn } from '../medicine-forms.js';
 import {
-  DRUG_CLASS, EXPIRY_STATUS, MOVEMENT_TYPE, STOCK_STATUS, batchExpiry, medicineDetail, medicineExpiry,
+  DRUG_CLASS, EXPIRY_STATUS, MOVEMENT_TYPE, STOCK_STATUS, batchExpiry, drugMark, medicineDetail, medicineExpiry,
 } from '../practice-utils.js';
 import { canManage, isAdmin, practiceRole } from '../roles.js';
 import {
@@ -34,8 +35,8 @@ async function load() {
       api('stock_movements.php', { params: { medicine_id: id, view: 'usage', since } }),
     ]);
     if (!medicine) {
-      document.querySelector('main').innerHTML = `<div class="card empty-state"><p class="empty-icon" aria-hidden="true">🔍</p>
-        <p>Obat tidak ditemukan.</p><a class="btn btn-primary" href="${PAGES.medicines}">Kembali ke Database Obat</a></div>`;
+      document.querySelector('main').innerHTML = `<div class="card empty-state"><p class="empty-icon">${icon('search')}</p>
+        <p>Obat tidak ditemukan.</p><a class="btn btn-primary" href="${PAGES.medicines}">Kembali ke daftar obat</a></div>`;
       return;
     }
     renderHeader(used.reduce((sum, m) => sum - m.quantity, 0));
@@ -58,14 +59,14 @@ function renderHeader(usedLast30) {
   const drugClass = DRUG_CLASS[medicine.drug_class];
   $('tags').innerHTML = [
     `<span class="badge badge-${medicine.is_active ? 'green' : 'gray'}">${medicine.is_active ? 'Aktif' : 'Nonaktif'}</span>`,
-    drugClass ? `<span class="badge badge-${drugClass.tone}">${drugClass.label}</span>` : '',
+    drugClass ? `<span class="badge badge-gray">${drugMark(medicine.drug_class)} ${drugClass.label}</span>` : '',
     medicine.use_in_service
-      ? '<span class="badge badge-blue">✓ Boleh dipakai di layanan</span>'
+      ? '<span class="badge badge-blue">Boleh dipakai di resep</span>'
       : '<span class="badge badge-orange">Perlu ditinjau admin sebelum dipakai di resep</span>',
   ].join('');
 
   $('actions').hidden = !canManage(role);
-  $('toggle').textContent = medicine.is_active ? '⏸️ Nonaktifkan' : '▶️ Aktifkan';
+  $('toggle').innerHTML = medicine.is_active ? `${icon('pause')} Nonaktifkan` : `${icon('play')} Aktifkan`;
   // Only an unused medicine can be deleted (the database refuses the rest).
   $('delete').hidden = !isAdmin(role) || batches.length > 0;
 
@@ -79,7 +80,7 @@ function renderHeader(usedLast30) {
   const expiry = medicineExpiry(inventory.expiry_status);
   $('stat-expiry').textContent = inventory.nearest_expiry ? shortDate(inventory.nearest_expiry) : '—';
   $('stat-expiry-note').innerHTML = inventory.batch_count || inventory.expired_stock
-    ? `<span class="badge badge-${expiry.tone}">${expiry.icon} ${expiry.label}</span>` : '<span class="text-muted">Belum ada stok</span>';
+    ? `<span class="badge badge-${expiry.tone}">${expiry.label}</span>` : '<span class="text-muted">Belum ada stok</span>';
   $('stat-used').textContent = `${usedLast30.toLocaleString('id-ID')} ${medicine.unit}`;
 }
 
@@ -105,7 +106,7 @@ function renderInfo() {
     $('info').insertAdjacentHTML('beforeend', `
       <div><dt>Dipakai di layanan</dt><dd>
         <button type="button" class="btn btn-small ${m.use_in_service ? 'btn-ghost' : 'btn-success'}" id="approve">
-          ${m.use_in_service ? 'Cabut izin' : '✓ Izinkan dipakai'}</button></dd></div>`);
+          ${m.use_in_service ? 'Cabut izin' : 'Izinkan dipakai'}</button></dd></div>`);
   }
 
   const clinical = [
@@ -117,7 +118,7 @@ function renderInfo() {
     <div>
       <p class="text-sm font-semibold text-ink">${label}</p>
       ${text ? `<p class="whitespace-pre-line">${escapeHtml(text)}</p>`
-    : '<p class="text-sm text-muted">Belum diisi · perlu divalidasi berdasarkan regulasi/SOP/tenaga kesehatan.</p>'}
+    : '<p class="text-sm text-muted">Belum diisi. Validasi dulu sesuai regulasi, SOP, dan kewenangan Anda.</p>'}
     </div>`).join('');
 }
 
@@ -126,7 +127,7 @@ function renderBatches() {
   const showEmpty = $('show-empty').checked;
   const shown = batches.filter((b) => showEmpty || quantityOf(b) > 0);
   if (!shown.length) {
-    $('batches').innerHTML = `<div class="empty-state"><p class="empty-icon" aria-hidden="true">📦</p>
+    $('batches').innerHTML = `<div class="empty-state"><p class="empty-icon">${icon('package')}</p>
       <p class="muted">${batches.length ? 'Semua batch sudah habis.' : 'Belum ada stok. Tekan “Stok masuk” untuk mencatat obat yang datang.'}</p></div>`;
     return;
   }
@@ -145,14 +146,14 @@ function renderBatches() {
           <tr class="${quantity ? '' : 'is-muted'}">
             <td><span class="cell-title">${escapeHtml(b.batch_number ?? 'Tanpa nomor batch')}</span></td>
             <td data-label="Kedaluwarsa">${b.expires_on ? shortDate(b.expires_on) : 'Tanpa tanggal'}
-              ${b.expires_on ? `<span class="cell-sub">${status.icon} ${status.label}</span>` : ''}</td>
+              ${b.expires_on ? `<span class="badge badge-${status.tone} ml-1">${status.label}</span>` : ''}</td>
             <td data-label="Supplier">${escapeHtml(b.suppliers?.name ?? '—')}</td>
             <td data-label="Diterima">${shortDate(b.received_on)}</td>
             <td class="num" data-label="Stok"><strong class="text-ink">${quantity.toLocaleString('id-ID')}</strong> ${escapeHtml(medicine.unit)}</td>
             ${manage ? `<td class="cell-actions"><div class="row-actions">
               ${quantity ? `<button type="button" class="btn ${expired ? 'btn-danger' : 'btn-ghost'} btn-small" data-out="${b.id}">
-                ${expired ? '⌛ Keluarkan (kedaluwarsa)' : '📤 Keluarkan'}</button>` : ''}
-              <button type="button" class="btn btn-ghost btn-small" data-correct="${b.id}">⚖️ Koreksi</button>
+                ${expired ? 'Keluarkan (kedaluwarsa)' : 'Keluarkan'}</button>` : ''}
+              <button type="button" class="btn btn-ghost btn-small" data-correct="${b.id}">Koreksi</button>
             </div></td>` : ''}
           </tr>`;
       }).join('')}</tbody>
@@ -161,7 +162,7 @@ function renderBatches() {
 
 $('show-empty').addEventListener('change', renderBatches);
 
-const batchName = (b) => `${b.batch_number ?? 'Tanpa nomor batch'}${b.expires_on ? ` · ED ${shortDate(b.expires_on)}` : ''}`;
+const batchName = (b) => `${b.batch_number ?? 'Tanpa nomor batch'}${b.expires_on ? `, kedaluwarsa ${shortDate(b.expires_on)}` : ''}`;
 
 // Stock out without a prescription: given out, damaged or expired.
 function openStockOut(batch) {
@@ -172,7 +173,7 @@ function openStockOut(batch) {
     body: `
       <p class="text-muted">${escapeHtml(medicine.generic_name)} · ${escapeHtml(batchName(batch))} · sisa ${available} ${escapeHtml(medicine.unit)}</p>
       <div class="choices" role="radiogroup" aria-label="Alasan">
-        ${[['keluar', '📤 Dipakai / diberikan'], ['rusak', '💔 Rusak'], ['kedaluwarsa', '⌛ Kedaluwarsa']].map(([value, label]) => `
+        ${[['keluar', 'Dipakai / diberikan'], ['rusak', 'Rusak'], ['kedaluwarsa', 'Kedaluwarsa']].map(([value, label]) => `
           <label class="choice"><input type="radio" name="out-type" value="${value}" ${(expired ? value === 'kedaluwarsa' : value === 'keluar') ? 'checked' : ''}>
           <span>${label}</span></label>`).join('')}
       </div>
@@ -260,7 +261,7 @@ $('batches').addEventListener('click', (event) => {
 async function loadHistory() {
   const moves = await api('stock_movements.php', { params: { medicine_id: id } });
   if (!moves.length) {
-    $('history').innerHTML = '<div class="empty-state"><p class="empty-icon" aria-hidden="true">🧾</p><p class="muted">Belum ada transaksi stok.</p></div>';
+    $('history').innerHTML = `<div class="empty-state"><p class="empty-icon">${icon('notebook-text')}</p><p class="muted">Belum ada transaksi stok.</p></div>`;
     return;
   }
   $('history').innerHTML = `
@@ -275,7 +276,7 @@ async function loadHistory() {
         return `
           <tr>
             <td><span class="whitespace-nowrap">${time}</span>${m.created_by && m.created_by !== user.id ? '<span class="cell-sub">oleh anggota lain</span>' : ''}</td>
-            <td data-label="Jenis"><span class="badge badge-${type.tone}">${type.icon} ${type.label}</span></td>
+            <td data-label="Jenis"><span class="badge badge-${type.tone}">${icon(type.icon)} ${type.label}</span></td>
             <td data-label="Batch">${escapeHtml(m.medicine_batches?.batch_number ?? 'Tanpa nomor')}</td>
             <td class="num" data-label="Jumlah"><strong class="${m.quantity > 0 ? 'text-green' : 'text-red'}">${m.quantity > 0 ? '+' : '−'}${Math.abs(m.quantity)}</strong></td>
             <td class="num" data-label="Sisa batch">${m.stock_after}</td>
@@ -293,7 +294,7 @@ async function loadUsage() {
     return;
   }
   if (!usage.length) {
-    $('usage').innerHTML = '<div class="empty-state"><p class="empty-icon" aria-hidden="true">📝</p><p class="muted">Obat ini belum pernah dipakai di resep.</p></div>';
+    $('usage').innerHTML = `<div class="empty-state"><p class="empty-icon">${icon('clipboard-list')}</p><p class="muted">Obat ini belum pernah dipakai di resep.</p></div>`;
     return;
   }
   const STATUS = { draft: ['Draf', 'gray'], selesai: ['Selesai', 'green'], batal: ['Batal', 'red'] };
@@ -339,7 +340,7 @@ $('edit').addEventListener('click', async () => {
 $('toggle').addEventListener('click', async () => {
   if (medicine.is_active) {
     const ok = await confirmDialog({
-      icon: '⏸️', title: `Nonaktifkan ${medicine.generic_name}?`,
+      icon: 'pause', title: `Nonaktifkan ${medicine.generic_name}?`,
       message: 'Obat tidak bisa dipilih di resep baru. Stok dan riwayatnya tetap tersimpan.',
       confirmLabel: 'Ya, nonaktifkan',
     });
@@ -357,7 +358,7 @@ $('toggle').addEventListener('click', async () => {
 
 $('delete').addEventListener('click', async () => {
   const ok = await confirmDialog({
-    icon: '🗑️', title: `Hapus ${medicine.generic_name}?`,
+    icon: 'trash-2', title: `Hapus ${medicine.generic_name}?`,
     message: 'Obat ini belum punya stok atau riwayat, jadi bisa dihapus permanen.',
     confirmLabel: 'Ya, hapus',
   });
@@ -376,7 +377,7 @@ $('info').addEventListener('click', async (event) => {
   if (!event.target.closest('#approve')) return;
   const approving = !medicine.use_in_service;
   const ok = await confirmDialog({
-    icon: approving ? '✅' : '⛔',
+    icon: approving ? 'circle-check' : 'circle-x',
     title: approving ? `Izinkan ${medicine.generic_name} dipakai di layanan?` : `Cabut izin ${medicine.generic_name}?`,
     message: approving
       ? 'Pastikan pemberian obat ini sesuai kewenangan tenaga kesehatan di praktik Anda, SOP fasilitas, dan regulasi yang berlaku.'

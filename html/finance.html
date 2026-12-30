@@ -6,6 +6,8 @@
   <meta name="description" content="Catatan keuangan praktik NAKESA.">
   <meta name="theme-color" content="#faf9f5">
   <title>Keuangan — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -18,30 +20,34 @@
   <nav class="app-nav" id="app-nav" aria-label="Menu utama" hidden></nav>
 
   <main class="app-main" id="app-main" hidden>
-    <div class="mb-7">
-      <div class="mb-3 text-5xl leading-none print:hidden" aria-hidden="true">💰</div>
-      <h1>Catatan Keuangan</h1>
-      <p class="mt-1 text-muted" id="subjudul">Uang masuk dan keluar praktik.</p>
+    <div class="mb-5">
+      <h1>Keuangan</h1>
+      <p class="mt-0.5 text-[15px] text-muted" id="subjudul">Uang masuk dan keluar praktik.</p>
     </div>
 
     <div class="mb-4 flex items-center justify-between gap-2.5">
-      <button type="button" class="btn btn-ghost btn-small print:invisible" id="prev-month" aria-label="Bulan sebelumnya">◀</button>
-      <strong class="font-serif text-xl font-semibold text-ink" id="month-label"></strong>
-      <button type="button" class="btn btn-ghost btn-small print:invisible" id="next-month" aria-label="Bulan berikutnya">▶</button>
+      <button type="button" class="btn btn-ghost btn-small print:invisible" id="prev-month" aria-label="Bulan sebelumnya"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#chevron-left"></use></svg></button>
+      <strong class="text-lg font-bold text-ink" id="month-label"></strong>
+      <button type="button" class="btn btn-ghost btn-small print:invisible" id="next-month" aria-label="Bulan berikutnya"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#chevron-right"></use></svg></button>
     </div>
 
     <!-- Amounts shrink a little on narrow phones instead of running past the card edge. -->
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
-      <div class="stat"><span class="stat-label">Uang masuk</span><span class="stat-value text-[clamp(1.2rem,5.2vw,1.65rem)] !text-green" id="sum-in">–</span></div>
-      <div class="stat"><span class="stat-label">Uang keluar</span><span class="stat-value text-[clamp(1.2rem,5.2vw,1.65rem)] !text-red" id="sum-out">–</span></div>
-      <div class="stat"><span class="stat-label">Sisa (untung)</span><span class="stat-value text-[clamp(1.2rem,5.2vw,1.65rem)]" id="sum-balance">–</span></div>
+    <div class="dash-stats !grid-cols-2 sm:!grid-cols-3">
+      <div class="dash-stat"><span class="stat-label">Uang masuk</span><span class="stat-value text-[clamp(1.2rem,5.2vw,1.65rem)] !text-green" id="sum-in">–</span></div>
+      <div class="dash-stat"><span class="stat-label">Uang keluar</span><span class="stat-value text-[clamp(1.2rem,5.2vw,1.65rem)] !text-red" id="sum-out">–</span></div>
+      <div class="dash-stat col-span-2 sm:col-span-1 sm:!border-l sm:!border-t-0"><span class="stat-label">Sisa (untung)</span><span class="stat-value text-[clamp(1.2rem,5.2vw,1.65rem)]" id="sum-balance">–</span></div>
+    </div>
+
+    <div class="two-cols mt-3 print:hidden">
+      <button type="button" class="btn btn-success btn-big" data-new="masuk"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg> Uang masuk</button>
+      <button type="button" class="btn btn-ghost btn-big" data-new="keluar"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#minus"></use></svg> Uang keluar</button>
     </div>
 
     <!-- US 6.4: money in / out of the last 6 months. Bars are drawn by js/pages/finance.js. -->
     <section class="card mt-3 grid gap-2 p-4 print:hidden" aria-labelledby="trend-title">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         <div>
-          <h2 class="text-base" id="trend-title">Tren 6 Bulan</h2>
+          <h2 class="text-base" id="trend-title">Tren 6 bulan</h2>
           <p class="text-xs text-muted">Ketuk salah satu bulan untuk membukanya.</p>
         </div>
         <div class="flex items-center gap-3 text-xs text-muted">
@@ -55,13 +61,8 @@
     </section>
 
     <button type="button" class="btn btn-ghost btn-block mt-3 print:hidden" id="toggle-breakdown"
-      aria-expanded="false" aria-controls="breakdown">📊 Lihat Rincian per Kategori</button>
+      aria-expanded="false" aria-controls="breakdown"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#chart-column"></use></svg> Lihat rincian per kategori</button>
     <div class="card mt-2.5 grid gap-1.5" id="breakdown" hidden></div>
-
-    <div class="two-cols mt-4 print:hidden">
-      <button type="button" class="btn btn-success btn-big" data-new="masuk">＋ Uang Masuk</button>
-      <button type="button" class="btn btn-danger btn-big" data-new="keluar">− Uang Keluar</button>
-    </div>
 
     <div class="search mt-4 print:hidden">
       <input class="input" type="search" id="search" placeholder="Cari catatan, misal: Bu Ani, Beli Obat…" aria-label="Cari catatan keuangan">
@@ -69,24 +70,23 @@
 
     <div class="filter-chips mb-0 mt-3 print:hidden" id="kind-filter" role="group" aria-label="Saring jenis">
       <button type="button" class="chip" data-kind="all" aria-pressed="true">Semua</button>
-      <button type="button" class="chip" data-kind="masuk" aria-pressed="false">＋ Uang Masuk</button>
-      <button type="button" class="chip" data-kind="keluar" aria-pressed="false">− Uang Keluar</button>
+      <button type="button" class="chip" data-kind="masuk" aria-pressed="false">Uang masuk</button>
+      <button type="button" class="chip" data-kind="keluar" aria-pressed="false">Uang keluar</button>
     </div>
 
     <!-- Buku kas: the month's records as rows and columns, like the paper cash book -->
     <section class="ledger mt-2" aria-labelledby="ledger-title">
       <div class="ledger-head">
         <div class="flex min-w-0 items-center gap-3">
-          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-yellow-soft text-2xl print:hidden" aria-hidden="true">📒</span>
           <div class="min-w-0">
-            <h2 id="ledger-title">Buku Kas</h2>
+            <h2 id="ledger-title">Buku kas</h2>
             <p class="text-sm text-muted" id="ledger-sub"></p>
           </div>
         </div>
         <div class="flex flex-wrap gap-2 print:hidden">
-          <button type="button" class="btn btn-ghost btn-small" id="print">🖨️ Cetak / PDF</button>
+          <button type="button" class="btn btn-ghost btn-small" id="print"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#printer"></use></svg> Cetak / PDF</button>
           <!-- US 6.5: the same cash book as a spreadsheet file (js/pages/finance.js) -->
-          <button type="button" class="btn btn-ghost btn-small" id="download-report">⬇️ Unduh Excel (CSV)</button>
+          <button type="button" class="btn btn-ghost btn-small" id="download-report"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#download"></use></svg> Unduh Excel (CSV)</button>
         </div>
       </div>
       <p class="border-b border-line bg-blue-soft px-4 py-2 text-[13px] font-medium text-blue sm:px-5 print:hidden" id="ledger-note" hidden></p>
@@ -99,13 +99,13 @@
   <dialog id="tx-dialog" aria-labelledby="dialog-title">
     <form class="dialog-form" id="tx-form" novalidate>
       <div class="dialog-head">
-        <h2 id="dialog-title">Catat Uang</h2>
-        <button type="button" class="dialog-close" data-close aria-label="Tutup">✕</button>
+        <h2 id="dialog-title">Catat uang</h2>
+        <button type="button" class="dialog-close" data-close aria-label="Tutup"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#x"></use></svg></button>
       </div>
       <div id="form-error" class="form-error" role="alert" hidden></div>
 
       <div class="segmented" role="radiogroup" aria-label="Jenis">
-        <label class="choice choice-in"><input type="radio" name="kind" value="masuk"><span>＋ Masuk</span></label>
+        <label class="choice choice-in"><input type="radio" name="kind" value="masuk"><span>Masuk</span></label>
         <label class="choice choice-out"><input type="radio" name="kind" value="keluar"><span>− Keluar</span></label>
       </div>
       <div class="field">

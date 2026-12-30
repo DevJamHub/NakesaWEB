@@ -5,7 +5,7 @@
 
 class PrescriptionBook
 {
-    private Account $account;
+    protected Account $account;
 
     public function __construct(Account $account)
     {
@@ -99,7 +99,7 @@ class PrescriptionBook
             if (!$items) {
                 throw new AppError('Tambahkan minimal satu obat ke resep.');
             }
-            (new Inventory($this->account))->dispense($items, $rx['patient_name']);
+            $this->account->inventory()->dispense($items, $rx['patient_name']);
             $this->account->table('prescriptions')->change(function (array $all) use ($id) {
                 foreach ($all as $i => $row) {
                     if ($row['id'] === $id) {
@@ -111,7 +111,7 @@ class PrescriptionBook
         });
     }
 
-    private function requireDraft(string $id): array
+    protected function requireDraft(string $id): array
     {
         $rx = $this->account->table('prescriptions')->find($id);
         if ($rx === null) {
@@ -124,7 +124,7 @@ class PrescriptionBook
     }
 
     /** Pasien dan booking yang ditautkan ke resep harus milik praktik ini. */
-    private function checkLinks(array $input): void
+    protected function checkLinks(array $input): void
     {
         if (!empty($input['patient_id']) && $this->account->table('patients')->find($input['patient_id']) === null) {
             throw new AppError('Pasien tidak ditemukan di praktik ini.');
@@ -134,7 +134,7 @@ class PrescriptionBook
         }
     }
 
-    private function publicRow(array $rx): array
+    protected function publicRow(array $rx): array
     {
         return [
             'id' => $rx['id'], 'patient_id' => $rx['patient_id'], 'patient_name' => $rx['patient_name'],
@@ -143,7 +143,7 @@ class PrescriptionBook
         ];
     }
 
-    private function itemRow(array $i): array
+    protected function itemRow(array $i): array
     {
         return [
             'id' => $i['id'], 'medicine_id' => $i['medicine_id'], 'dose' => $i['dose'], 'frequency' => $i['frequency'],

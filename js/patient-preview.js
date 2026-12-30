@@ -3,6 +3,7 @@
 // shared by the Layanan page and the Praktik page.
 import { api } from './db.js';
 import { escapeHtml, rupiah } from './format.js';
+import { icon } from './icons.js';
 import { professionOf, titledName } from './professions.js';
 
 /** Choices for "lama per pasien", in minutes. */
@@ -38,7 +39,7 @@ export function serviceCardHtml(service) {
       <div class="min-w-0">
         <strong>${escapeHtml(service.name || 'Nama layanan')}</strong>
         ${service.description ? `<small>${escapeHtml(service.description)}</small>` : ''}
-        <span class="pp-meta">${price}${service.standard ? '' : `<span>· ${durationLabel(service.duration_minutes)}</span>`}</span>
+        <span class="pp-meta">${price}${service.standard ? '' : `<span>${durationLabel(service.duration_minutes)}</span>`}</span>
       </div>
       <span class="pp-radio" aria-hidden="true"></span>
     </div>`;
@@ -51,33 +52,33 @@ export function serviceCardHtml(service) {
  */
 export function phonePreviewHtml({ practice, professionKey, practitioner, services, listed }) {
   const profession = professionOf(professionKey);
-  const subtitle = practice.specialty ? `${profession.label} · ${practice.specialty}` : profession.label;
+  const subtitle = practice.specialty ? `${profession.label} ${practice.specialty}` : profession.label;
   const place = [practice.address, practice.city].filter(Boolean).join(', ');
   const shown = services.slice(0, 3);
   return `
     <div class="pp-phone${listed ? '' : ' is-off'}">
       <div class="pp-notch" aria-hidden="true"></div>
       <div class="pp-screen">
-        <div class="pp-status" aria-hidden="true"><span>09.41</span><span>▂▄▆ ▮</span></div>
-        <div class="pp-search" aria-hidden="true">🔍 <span>Cari dokter, bidan, praktik…</span></div>
+        <div class="pp-status" aria-hidden="true"><span>09.41</span><span></span></div>
+        <div class="pp-search" aria-hidden="true">${icon('search')} <span>Cari dokter, bidan, praktik…</span></div>
         <div class="pp-card">
           <span class="pp-avatar" style="--pc: ${profession.color}" aria-hidden="true">${profession.icon}</span>
           <div class="pp-card-body">
             <strong>${escapeHtml(practice.name || 'Nama praktik')}</strong>
             <em style="color: ${profession.color}">${escapeHtml(subtitle)}</em>
             ${practitioner ? `<small>${escapeHtml(titledName(practitioner, professionKey))}</small>` : ''}
-            ${place ? `<small>📍 ${escapeHtml(place)}</small>` : '<small class="pp-missing">📍 Alamat belum diisi</small>'}
+            ${place ? `<small>${escapeHtml(place)}</small>` : `<small class="pp-missing">Alamat belum diisi</small>`}
             <span class="pp-badge${practice.is_open ? ' is-open' : ''}">● ${practice.is_open ? 'Sedang buka' : 'Sedang tutup'}</span>
           </div>
         </div>
         <p class="pp-section">Layanan</p>
         ${shown.length ? shown.map(serviceCardHtml).join('') : '<p class="pp-empty">Belum ada layanan yang ditampilkan.</p>'}
         ${services.length > shown.length ? `<p class="pp-more">+${services.length - shown.length} layanan lain</p>` : ''}
-        <div class="pp-cta" aria-hidden="true">📅 Buat Janji Temu</div>
+        <div class="pp-cta" aria-hidden="true">Buat janji temu</div>
       </div>
       ${listed ? '' : `
         <div class="pp-off">
-          <span aria-hidden="true">🔒</span>
+          ${icon('eye-off')}
           <strong>Belum tampil</strong>
           <small>Pasien belum bisa menemukan praktik ini di aplikasi.</small>
         </div>`}

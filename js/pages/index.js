@@ -1,4 +1,5 @@
 // Beranda (landing page): small interactions, no login needed.
+import { icon } from '../icons.js';
 
 /* ---------- Select & Change ---------- */
 // Selector ID: ambil <span id="tahun"> di footer, lalu isi dengan tahun sekarang.
@@ -9,9 +10,9 @@ year.textContent = new Date().getFullYear();
 const mobileMenu = document.querySelector('#mobile-menu');
 const menuButton = mobileMenu.querySelector('summary');
 
-// Event "toggle": menu HP dibuka/ditutup → ganti ikon ☰ / ✕.
+// Event "toggle": menu HP dibuka/ditutup → ganti ikonnya.
 mobileMenu.addEventListener('toggle', () => {
-  menuButton.textContent = mobileMenu.open ? '✕' : '☰';
+  menuButton.innerHTML = icon(mobileMenu.open ? 'x' : 'menu');
   menuButton.setAttribute('aria-label', mobileMenu.open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
 });
 

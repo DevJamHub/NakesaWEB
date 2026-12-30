@@ -2,6 +2,7 @@
 import { PAGES } from '../config.js';
 import { api, deleteRow, insertRow, updateRow } from '../db.js';
 import { age, escapeHtml, formatDate, friendlyDate, todayISO, waLink } from '../format.js';
+import { icon } from '../icons.js';
 import { BOOKING_STATUS } from '../practice-utils.js';
 import {
   appError, closeDialog, confirmDialog, fillForm, formValues, openPopup, startPage, toast, whileSaving,
@@ -37,8 +38,8 @@ function render() {
   document.getElementById('patient-count').textContent = `${patients.length} pasien tersimpan`;
 
   if (!shown.length) {
-    list.innerHTML = `<div class="card empty-state"><p class="empty-icon" aria-hidden="true">👥</p>
-      <p class="muted">${q ? 'Tidak ada pasien yang cocok.' : 'Belum ada pasien. Tekan “Tambah Pasien” untuk mulai.'}</p></div>`;
+    list.innerHTML = `<div class="card empty-state"><p class="empty-icon">${icon('users')}</p>
+      <p class="muted">${q ? 'Tidak ada pasien yang cocok.' : 'Belum ada pasien. Tekan “Tambah pasien” untuk mulai.'}</p></div>`;
     return;
   }
 
@@ -47,17 +48,17 @@ function render() {
     const details = [
       p.gender === 'P' ? 'Perempuan' : p.gender === 'L' ? 'Laki-laki' : null,
       years !== null ? `${years} tahun` : null,
-      p.phone,
-    ].filter(Boolean).join(' · ');
+      p.phone ? `<span class="whitespace-nowrap">${escapeHtml(p.phone)}</span>` : null,
+    ].filter(Boolean).join(', ');
     return `
       <div class="item">
         <div class="item-main">
           <button type="button" class="item-button" data-open="${p.id}" aria-haspopup="dialog">
             <div class="item-title">${escapeHtml(p.full_name)}</div>
-            <div class="item-sub">${escapeHtml(details || 'Tekan untuk melengkapi data')}</div>
-            ${p.notes ? `<div class="item-sub">📝 ${escapeHtml(p.notes.slice(0, 90))}${p.notes.length > 90 ? '…' : ''}</div>` : ''}
+            <div class="item-sub">${details || 'Tekan untuk melengkapi data'}</div>
+            ${p.notes ? `<div class="item-sub">${escapeHtml(p.notes.slice(0, 90))}${p.notes.length > 90 ? '…' : ''}</div>` : ''}
           </button>
-          ${p.phone ? `<a class="btn btn-wa btn-small" href="${waLink(p.phone)}" target="_blank" rel="noopener" aria-label="WhatsApp ${escapeHtml(p.full_name)}">💬 WA</a>` : ''}
+          ${p.phone ? `<a class="btn btn-wa btn-small" href="${waLink(p.phone)}" target="_blank" rel="noopener" aria-label="WhatsApp ${escapeHtml(p.full_name)}">${icon('message-circle')} Chat</a>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -83,7 +84,7 @@ function openDetail(p) {
   const bookingUrl = `${PAGES.bookings}?${new URLSearchParams({ new: '1', name: p.full_name, phone: p.phone ?? '' })}`;
 
   const popup = openPopup({
-    title: 'Data Pasien',
+    title: 'Data pasien',
     body: `
       <div class="profile-head">
         <span class="avatar" aria-hidden="true">${escapeHtml(initials(p.full_name))}</span>
@@ -93,17 +94,17 @@ function openDetail(p) {
         </div>
       </div>
       ${rows.length ? `<dl class="detail-list">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>` : ''}
-      ${p.notes ? `<div class="note-box">📝 ${escapeHtml(p.notes)}</div>` : ''}
+      ${p.notes ? `<div class="note-box">${escapeHtml(p.notes)}</div>` : ''}
       <div>
         <h3 class="detail-heading">Riwayat kunjungan</h3>
         <div id="visit-history"><p class="muted small">Memuat…</p></div>
       </div>`,
     footer: `
       <div class="${p.phone ? 'two-cols' : 'popup-actions'}">
-        ${p.phone ? `<a class="btn btn-wa" href="${waLink(p.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
-        <a class="btn btn-ghost" href="${escapeHtml(bookingUrl)}">📅 Buat Booking</a>
+        ${p.phone ? `<a class="btn btn-wa" href="${waLink(p.phone)}" target="_blank" rel="noopener">${icon('message-circle')} WhatsApp</a>` : ''}
+        <a class="btn btn-ghost" href="${escapeHtml(bookingUrl)}">${icon('calendar-days')} Buat booking</a>
       </div>
-      <button type="button" class="btn btn-primary" id="popup-edit">✏️ Ubah Data</button>`,
+      <button type="button" class="btn btn-primary" id="popup-edit">${icon('pencil')} Ubah data</button>`,
   });
   popup.querySelector('#popup-edit').addEventListener('click', () => {
     closeDialog(popup);
@@ -137,7 +138,7 @@ async function loadHistory(p, box) {
 function openForm(patient) {
   editing = patient;
   fillForm(form, patient ?? {});
-  document.getElementById('dialog-title').textContent = patient ? 'Ubah Data Pasien' : 'Tambah Pasien';
+  document.getElementById('dialog-title').textContent = patient ? 'Ubah data pasien' : 'Tambah pasien';
   document.getElementById('delete').hidden = !patient;
   errorBox.hidden = true;
   dialog.showModal();
@@ -174,7 +175,7 @@ form.addEventListener('submit', async (event) => {
 document.getElementById('delete').addEventListener('click', async () => {
   if (!editing) return;
   const ok = await confirmDialog({
-    icon: '🗑️', title: `Hapus data ${editing.full_name}?`,
+    icon: 'trash-2', title: `Hapus data ${editing.full_name}?`,
     message: 'Data yang dihapus tidak bisa dikembalikan.', confirmLabel: 'Ya, hapus',
   });
   if (!ok) return;

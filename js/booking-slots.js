@@ -94,3 +94,25 @@ export function addDaysISO(iso, days) {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
+
+/** Hari dalam seminggu dari tanggal kalender: "2026-12-25" → 5 (0 = Minggu … 6 = Sabtu). */
+export const weekdayOf = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay();
+
+/**
+ * Tanggal pertama yang masih bisa dipesan, mulai hari ini (`clock` dari wibClock()): bukan tanggal libur praktik,
+ * ada jadwalnya, dan sesi terakhirnya belum lewat. Tanpa jadwal sama sekali, semua hari dianggap buka.
+ * `closures`: [{ date: 'YYYY-MM-DD', note }]. Tidak ada tanggal yang cocok → hari ini.
+ */
+export function firstOpenDate(hours, closures, clock, maxDays = 60) {
+  const closed = new Set(closures.map((c) => c.date));
+  for (let i = 0; i <= maxDays; i++) {
+    const iso = addDaysISO(clock.iso, i);
+    if (closed.has(iso)) continue;
+    if (!hours.length) return iso;
+    const day = weekdayOf(iso);
+    if (!sessionsOn(hours, day).length) continue;
+    if (i === 0 && isDayOver(hours, day, clock.minutes)) continue;
+    return iso;
+  }
+  return clock.iso;
+}

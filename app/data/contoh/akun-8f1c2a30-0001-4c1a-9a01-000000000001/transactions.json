@@ -278,5 +278,1255 @@
         "note": null,
         "occurred_on": "hari",
         "created_at": "hari 18:00"
+    },
+    {
+        "id": "128b2f33-0c5c-4fd0-a6a3-a4506513270e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-157",
+        "created_at": "hari-157 18:00"
+    },
+    {
+        "id": "e8e25d94-0ed9-4475-9531-985d5d9dc9f8",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-156",
+        "created_at": "hari-156 18:00"
+    },
+    {
+        "id": "6b0d549b-6f03-475a-9600-a35a099950d8",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-159",
+        "created_at": "hari-159 18:00"
+    },
+    {
+        "id": "0f21ddb6-6cad-4a26-8d11-6ece1738f7d9",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-160",
+        "created_at": "hari-160 18:00"
+    },
+    {
+        "id": "a09f76b5-a170-4338-b926-3059f28c105d",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-156",
+        "created_at": "hari-156 18:00"
+    },
+    {
+        "id": "0cb1e29c-658c-4a14-95e6-0af593bd04cf",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-154",
+        "created_at": "hari-154 18:00"
+    },
+    {
+        "id": "4a23d596-2217-4ead-9bc4-96cb8e81973e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-154",
+        "created_at": "hari-154 18:00"
+    },
+    {
+        "id": "4ef8aa38-9227-4658-9e27-a1c08a6a63ec",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-157",
+        "created_at": "hari-157 18:00"
+    },
+    {
+        "id": "94e3bf91-1a61-4be2-ae44-158bae97ba94",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-179",
+        "created_at": "hari-179 18:00"
+    },
+    {
+        "id": "8c38fb29-18f1-45d2-9f55-7203301850c5",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-173",
+        "created_at": "hari-173 18:00"
+    },
+    {
+        "id": "7f150524-34b9-45df-9e77-69b10f4205b4",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-171",
+        "created_at": "hari-171 18:00"
+    },
+    {
+        "id": "95e761d1-7731-4f10-906b-f2efc6f87718",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-166",
+        "created_at": "hari-166 18:00"
+    },
+    {
+        "id": "2e05319a-cb5c-4427-bf98-e2774cbd87ad",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-164",
+        "created_at": "hari-164 18:00"
+    },
+    {
+        "id": "7ebff206-8673-4721-8cdd-2055930d6eaf",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-155",
+        "created_at": "hari-155 18:00"
+    },
+    {
+        "id": "faecbd38-9be4-4cfc-89b6-4a0872e6cc3a",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-176",
+        "created_at": "hari-176 18:00"
+    },
+    {
+        "id": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-156",
+        "created_at": "hari-156 18:00"
+    },
+    {
+        "id": "0a097c97-6bf4-4c69-bd2c-af82eeeacbe2",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-157",
+        "created_at": "hari-157 18:00"
+    },
+    {
+        "id": "e01f5057-ca02-435e-92b1-d3f28ede0d7a",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-177",
+        "created_at": "hari-177 18:00"
+    },
+    {
+        "id": "7f26144b-9828-4fcd-99a5-4a7bb1fee08f",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-163",
+        "created_at": "hari-163 18:00"
+    },
+    {
+        "id": "17f5e837-d708-40fe-919a-72d174c9df6a",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-178",
+        "created_at": "hari-178 18:00"
+    },
+    {
+        "id": "10a3d6b2-aa05-411a-b271-5945795e8229",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 180000,
+        "category": "Beli Obat",
+        "note": null,
+        "occurred_on": "hari-161",
+        "created_at": "hari-161 18:00"
+    },
+    {
+        "id": "a5aa3c81-4f42-4dcb-b394-fb36bb2d420f",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 95000,
+        "category": "Listrik & Air",
+        "note": null,
+        "occurred_on": "hari-154",
+        "created_at": "hari-154 18:00"
+    },
+    {
+        "id": "b774eb52-48db-40af-b215-8370d269a9a5",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-143",
+        "created_at": "hari-143 18:00"
+    },
+    {
+        "id": "f0ce5835-05c6-4f07-98d5-563dab2cd31e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-150",
+        "created_at": "hari-150 18:00"
+    },
+    {
+        "id": "7e62aa0a-1df9-4d78-9c65-39382b0537e6",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-133",
+        "created_at": "hari-133 18:00"
+    },
+    {
+        "id": "bd0561e6-211c-40cf-8995-2399c4aaeac1",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-128",
+        "created_at": "hari-128 18:00"
+    },
+    {
+        "id": "7f1b103c-df15-42b0-aab4-77d26415479c",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-134",
+        "created_at": "hari-134 18:00"
+    },
+    {
+        "id": "4720771f-8ca8-4811-a6d2-287672fdf202",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-127",
+        "created_at": "hari-127 18:00"
+    },
+    {
+        "id": "47469a4d-8cdb-405f-9d2e-16096e36aab0",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-148",
+        "created_at": "hari-148 18:00"
+    },
+    {
+        "id": "f52ddf5d-6164-49c9-a25a-7605aec6f024",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-133",
+        "created_at": "hari-133 18:00"
+    },
+    {
+        "id": "3b618676-26bb-4dbd-ad1c-9af0153e7c2a",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-126",
+        "created_at": "hari-126 18:00"
+    },
+    {
+        "id": "2eae05cf-96d0-4c5f-94c2-8c2e7c26847f",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-122",
+        "created_at": "hari-122 18:00"
+    },
+    {
+        "id": "88daf401-6b40-43ef-a54b-0c4e010c4759",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-131",
+        "created_at": "hari-131 18:00"
+    },
+    {
+        "id": "20203626-f3fe-49c0-9190-88f590fbbd11",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-141",
+        "created_at": "hari-141 18:00"
+    },
+    {
+        "id": "0dd27a65-bd62-4881-ad1b-72dba7abe1c2",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-141",
+        "created_at": "hari-141 18:00"
+    },
+    {
+        "id": "dfe01893-f3ae-40b6-87ac-1491def88334",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-150",
+        "created_at": "hari-150 18:00"
+    },
+    {
+        "id": "1a81682c-64e5-4cad-a623-7a0465e7e423",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-134",
+        "created_at": "hari-134 18:00"
+    },
+    {
+        "id": "113db17d-30cb-497d-8fef-792866836886",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-142",
+        "created_at": "hari-142 18:00"
+    },
+    {
+        "id": "99c94309-570d-4195-9c24-42f9298cb3a5",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-136",
+        "created_at": "hari-136 18:00"
+    },
+    {
+        "id": "895fd7b3-26b9-4c7f-9118-bb16000f49c8",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-125",
+        "created_at": "hari-125 18:00"
+    },
+    {
+        "id": "dfd43f37-1200-439d-8687-39fa9d1de2a0",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-133",
+        "created_at": "hari-133 18:00"
+    },
+    {
+        "id": "4093f6de-a268-4a87-a607-679d6050914a",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-141",
+        "created_at": "hari-141 18:00"
+    },
+    {
+        "id": "1d87cec3-1f72-46ab-b961-fd925d39d0a8",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-141",
+        "created_at": "hari-141 18:00"
+    },
+    {
+        "id": "15fc899e-4fd5-4dbe-bbdc-968b7afb2c68",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-136",
+        "created_at": "hari-136 18:00"
+    },
+    {
+        "id": "43c71b9a-bd87-4865-97b6-fb7ebfeaa155",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-125",
+        "created_at": "hari-125 18:00"
+    },
+    {
+        "id": "05e999f3-842e-4fc2-a954-0a6eb12aa1f6",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-148",
+        "created_at": "hari-148 18:00"
+    },
+    {
+        "id": "5c9bcf35-873b-4078-b3b7-a50df373ca53",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 210000,
+        "category": "Beli Obat",
+        "note": null,
+        "occurred_on": "hari-128",
+        "created_at": "hari-128 18:00"
+    },
+    {
+        "id": "06ec41ad-ea05-4543-8b0d-590bb0a844e5",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 90000,
+        "category": "Listrik & Air",
+        "note": null,
+        "occurred_on": "hari-126",
+        "created_at": "hari-126 18:00"
+    },
+    {
+        "id": "174c77a2-dd02-4e92-a496-36a2fa7f0eab",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-101",
+        "created_at": "hari-101 18:00"
+    },
+    {
+        "id": "5b0ee76f-2ac3-4446-a883-a1d45de00997",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-108",
+        "created_at": "hari-108 18:00"
+    },
+    {
+        "id": "5464ecc2-80b0-408b-8770-24208aa4248c",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-109",
+        "created_at": "hari-109 18:00"
+    },
+    {
+        "id": "c2216b02-fc24-4d0b-89d4-88b1cfbf3360",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-111",
+        "created_at": "hari-111 18:00"
+    },
+    {
+        "id": "bd685167-6693-4036-917e-44973d4882a5",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-117",
+        "created_at": "hari-117 18:00"
+    },
+    {
+        "id": "bb2313f5-5b06-458e-be26-f36a8483f8b8",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-98",
+        "created_at": "hari-98 18:00"
+    },
+    {
+        "id": "42594052-78e4-498d-8787-f93bca44eb86",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-92",
+        "created_at": "hari-92 18:00"
+    },
+    {
+        "id": "727d8349-5822-4b77-b4de-2c089aea6429",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-114",
+        "created_at": "hari-114 18:00"
+    },
+    {
+        "id": "3a12917c-1a26-4889-b870-3800149e259b",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-103",
+        "created_at": "hari-103 18:00"
+    },
+    {
+        "id": "9fc2d0a1-7b8f-4ab5-b451-d0135675f6ad",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-98",
+        "created_at": "hari-98 18:00"
+    },
+    {
+        "id": "a72991b9-e8c1-4743-babe-c539007d1034",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-118",
+        "created_at": "hari-118 18:00"
+    },
+    {
+        "id": "a91c2439-d5ab-4b4d-95b4-0aeba4a45eff",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-117",
+        "created_at": "hari-117 18:00"
+    },
+    {
+        "id": "330698a1-c009-4492-b624-6771c8450070",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-104",
+        "created_at": "hari-104 18:00"
+    },
+    {
+        "id": "a2c68e45-ca04-479f-af15-b6ad2db3997f",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-120",
+        "created_at": "hari-120 18:00"
+    },
+    {
+        "id": "b8c9817a-f8be-4831-b237-e45acd02c5e1",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-94",
+        "created_at": "hari-94 18:00"
+    },
+    {
+        "id": "15bd448f-f261-49ed-be4c-5ce666c1494e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-106",
+        "created_at": "hari-106 18:00"
+    },
+    {
+        "id": "26b1cffc-070d-4109-a085-9634fe3c9c8f",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-97",
+        "created_at": "hari-97 18:00"
+    },
+    {
+        "id": "256badf9-a7e6-429b-8e76-e9f477216e9e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-120",
+        "created_at": "hari-120 18:00"
+    },
+    {
+        "id": "a842bc19-796f-44ad-baf5-5496988af3fb",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-118",
+        "created_at": "hari-118 18:00"
+    },
+    {
+        "id": "057a40b2-2188-487e-8c5c-715f8c74fc1e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-96",
+        "created_at": "hari-96 18:00"
+    },
+    {
+        "id": "1a4f44f9-a651-4445-b9f3-635cf88c422b",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-117",
+        "created_at": "hari-117 18:00"
+    },
+    {
+        "id": "fc8e80b3-6f0e-4289-a3a5-ef88ef02090b",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-115",
+        "created_at": "hari-115 18:00"
+    },
+    {
+        "id": "40783f0a-072a-48d2-b606-defcdfb85c0d",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-118",
+        "created_at": "hari-118 18:00"
+    },
+    {
+        "id": "c38084a0-3d93-4d4c-804c-25d64affdcd1",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 260000,
+        "category": "Beli Obat",
+        "note": null,
+        "occurred_on": "hari-98",
+        "created_at": "hari-98 18:00"
+    },
+    {
+        "id": "6b446806-8b5a-43ee-8265-bb3153740902",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 95000,
+        "category": "Listrik & Air",
+        "note": null,
+        "occurred_on": "hari-110",
+        "created_at": "hari-110 18:00"
+    },
+    {
+        "id": "e5cfedfa-5a91-46f0-bd6b-881ae8f6e0bd",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-62",
+        "created_at": "hari-62 18:00"
+    },
+    {
+        "id": "844a7034-e77f-4e48-90a6-ec179556585e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-82",
+        "created_at": "hari-82 18:00"
+    },
+    {
+        "id": "2179b37d-806c-40b5-a0cf-ab4ceaefc4d2",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-87",
+        "created_at": "hari-87 18:00"
+    },
+    {
+        "id": "df703017-04c9-478d-82b3-359986048719",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-65",
+        "created_at": "hari-65 18:00"
+    },
+    {
+        "id": "c6aa7d55-0101-4811-9bca-3cb72ee0289d",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-85",
+        "created_at": "hari-85 18:00"
+    },
+    {
+        "id": "b9a6442e-9e7d-4b37-b936-d536243d3570",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-66",
+        "created_at": "hari-66 18:00"
+    },
+    {
+        "id": "84b28054-aead-44b0-9373-90e50fcf31ca",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-78",
+        "created_at": "hari-78 18:00"
+    },
+    {
+        "id": "1b29fc99-c6c8-4e2b-88c6-14b27b8444d1",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-78",
+        "created_at": "hari-78 18:00"
+    },
+    {
+        "id": "0acd8be1-46e4-4990-b0f9-70583f9d52f9",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-62",
+        "created_at": "hari-62 18:00"
+    },
+    {
+        "id": "c28ee907-0722-45c2-8fcd-7f4073c1cd2c",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-77",
+        "created_at": "hari-77 18:00"
+    },
+    {
+        "id": "816bee06-f92e-4339-9cce-a098535b6a43",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-75",
+        "created_at": "hari-75 18:00"
+    },
+    {
+        "id": "73ccef03-46f5-41b4-b156-d1ad330c16a3",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-77",
+        "created_at": "hari-77 18:00"
+    },
+    {
+        "id": "f10637ce-81fc-469e-ba60-9683ceaf4915",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-78",
+        "created_at": "hari-78 18:00"
+    },
+    {
+        "id": "f132bf2d-e040-415c-a064-a11485f1115b",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-83",
+        "created_at": "hari-83 18:00"
+    },
+    {
+        "id": "33dcd77f-f179-42d2-a48b-96628f3c4be3",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-90",
+        "created_at": "hari-90 18:00"
+    },
+    {
+        "id": "712ea6b3-6471-4de4-9f22-9dd06aa8b9e0",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-65",
+        "created_at": "hari-65 18:00"
+    },
+    {
+        "id": "12b80aed-6da7-4a87-bd9a-8079abd0d7fb",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-63",
+        "created_at": "hari-63 18:00"
+    },
+    {
+        "id": "e5a3863e-1f52-4265-88b0-07ee4d82feac",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-82",
+        "created_at": "hari-82 18:00"
+    },
+    {
+        "id": "249a4584-5dbe-4023-a906-922fa4b9a9c4",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-83",
+        "created_at": "hari-83 18:00"
+    },
+    {
+        "id": "3836e865-77bd-491f-b7b1-03df23231e1e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-89",
+        "created_at": "hari-89 18:00"
+    },
+    {
+        "id": "fd68373b-29ac-41a5-bcbd-1f5ae28af604",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-73",
+        "created_at": "hari-73 18:00"
+    },
+    {
+        "id": "83feb17b-fe7b-4ae4-ae78-36a4b4d19ec1",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-66",
+        "created_at": "hari-66 18:00"
+    },
+    {
+        "id": "518ae452-5b4b-4b75-b21c-52966bd8c676",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-71",
+        "created_at": "hari-71 18:00"
+    },
+    {
+        "id": "8dd63cb9-5685-4624-84fc-d5555daf106d",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-84",
+        "created_at": "hari-84 18:00"
+    },
+    {
+        "id": "54dd0ba5-6264-47ba-84a1-0547b401ba85",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-75",
+        "created_at": "hari-75 18:00"
+    },
+    {
+        "id": "10755c97-f5f5-44ed-8323-9ef54ba2e161",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-80",
+        "created_at": "hari-80 18:00"
+    },
+    {
+        "id": "e05b3e13-f8c1-40fb-ba82-8159c9d22950",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-90",
+        "created_at": "hari-90 18:00"
+    },
+    {
+        "id": "e7e8f9f6-0a22-4385-859c-945c43fc0527",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-63",
+        "created_at": "hari-63 18:00"
+    },
+    {
+        "id": "212a8d9b-c17a-4262-853b-f4912e7a26e9",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 240000,
+        "category": "Beli Obat",
+        "note": null,
+        "occurred_on": "hari-85",
+        "created_at": "hari-85 18:00"
+    },
+    {
+        "id": "ad0c9bb6-e952-4a69-997e-967b6c18d982",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 110000,
+        "category": "Listrik & Air",
+        "note": null,
+        "occurred_on": "hari-87",
+        "created_at": "hari-87 18:00"
+    },
+    {
+        "id": "83c8cb28-eb4e-42e3-895e-8b6b263cfa5e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-54",
+        "created_at": "hari-54 18:00"
+    },
+    {
+        "id": "4770a087-16e6-4ec3-93b9-7377b34e8ece",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-57",
+        "created_at": "hari-57 18:00"
+    },
+    {
+        "id": "44d82a53-1289-4afa-a531-69606ce193c2",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-47",
+        "created_at": "hari-47 18:00"
+    },
+    {
+        "id": "9bb183e1-1570-466b-82b3-8755cd37880e",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-44",
+        "created_at": "hari-44 18:00"
+    },
+    {
+        "id": "742a8063-1f26-42aa-9cde-d20443b30f66",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-44",
+        "created_at": "hari-44 18:00"
+    },
+    {
+        "id": "ed3a32a8-6af2-4748-8d95-9c31fe8ad4a1",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-52",
+        "created_at": "hari-52 18:00"
+    },
+    {
+        "id": "3d0a270b-b5a4-42cf-86e3-e7260b0f873b",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-46",
+        "created_at": "hari-46 18:00"
+    },
+    {
+        "id": "33a71568-2e5f-450c-8ce5-af69430b91ed",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-47",
+        "created_at": "hari-47 18:00"
+    },
+    {
+        "id": "4a3adf99-34b3-4f60-826e-7a4287f53ddd",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-51",
+        "created_at": "hari-51 18:00"
+    },
+    {
+        "id": "58d50f1b-4540-4426-ad8a-d8c0ac127e93",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-58",
+        "created_at": "hari-58 18:00"
+    },
+    {
+        "id": "bbab27f6-04b8-457d-83ed-b92009758340",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Periksa Kehamilan",
+        "note": null,
+        "occurred_on": "hari-50",
+        "created_at": "hari-50 18:00"
+    },
+    {
+        "id": "7989e9d0-83a4-4629-b080-3889fa619774",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-59",
+        "created_at": "hari-59 18:00"
+    },
+    {
+        "id": "a66d58b5-d1a4-401e-a887-ae221b35411b",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-56",
+        "created_at": "hari-56 18:00"
+    },
+    {
+        "id": "64a149f5-e383-4b9e-95a9-422a8bc08311",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-57",
+        "created_at": "hari-57 18:00"
+    },
+    {
+        "id": "3ac4da9a-fb81-4921-b716-1c16b00fd7bb",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 75000,
+        "category": "Nifas",
+        "note": null,
+        "occurred_on": "hari-51",
+        "created_at": "hari-51 18:00"
+    },
+    {
+        "id": "ba958810-b4eb-44b6-a1c6-0aa3d510bb04",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-48",
+        "created_at": "hari-48 18:00"
+    },
+    {
+        "id": "0dec6823-fb5c-4d56-98f9-2deafd4bd030",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-54",
+        "created_at": "hari-54 18:00"
+    },
+    {
+        "id": "e13e213e-bdaa-4a00-a01d-616f121ae3e6",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "KB",
+        "note": null,
+        "occurred_on": "hari-42",
+        "created_at": "hari-42 18:00"
+    },
+    {
+        "id": "aa4c5c60-15a0-4ce6-8e2e-c40a29ca862d",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 60000,
+        "category": "Imunisasi Anak",
+        "note": null,
+        "occurred_on": "hari-55",
+        "created_at": "hari-55 18:00"
+    },
+    {
+        "id": "99498ac4-482c-478e-b88e-de10aba8b9b3",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "masuk",
+        "amount": 50000,
+        "category": "Periksa Bayi & Balita",
+        "note": null,
+        "occurred_on": "hari-58",
+        "created_at": "hari-58 18:00"
+    },
+    {
+        "id": "759eb559-0b94-4f3a-8b05-e1aeb153d69c",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 230000,
+        "category": "Beli Obat",
+        "note": null,
+        "occurred_on": "hari-49",
+        "created_at": "hari-49 18:00"
+    },
+    {
+        "id": "00ed6b02-7221-4fdc-84df-96ff28541424",
+        "owner_id": "8f1c2a30-0001-4c1a-9a01-000000000001",
+        "kind": "keluar",
+        "amount": 100000,
+        "category": "Listrik & Air",
+        "note": null,
+        "occurred_on": "hari-47",
+        "created_at": "hari-47 18:00"
     }
 ]

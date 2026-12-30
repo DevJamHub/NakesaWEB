@@ -1,14 +1,14 @@
-// Beranda: greeting that follows the time of day, open/closed switch, today's summary,
-// today's patients (confirm right here), income of the last 7 days, upcoming national
-// holidays (from a public API) and the booking link.
+// Beranda: papan praktik (buka / tutup), hal yang perlu ditangani, pasien hari ini (bisa langsung
+// dikonfirmasi), pemasukan 7 hari, libur nasional terdekat (dari API publik), dan link booking.
 import { PAGES } from '../config.js';
-import { api, updateRow } from '../db.js';
+import { api, deleteRow, insertRow, updateRow } from '../db.js';
 import { IS_DEV } from '../errors.js';
 import { DAYS, escapeHtml, formatDate, rupiah, shortTime, todayISO, waLink } from '../format.js';
 import { fetchHolidays } from '../holidays.js';
+import { icon } from '../icons.js';
 import { titledName } from '../professions.js';
 import {
-  appError, countUp, openPopup, refreshNavBadges, setOpenBadge, startPage, toast,
+  appError, confirmDialog, openPopup, refreshNavBadges, setOpenBadge, startPage, toast,
 } from '../shell.js';
 import {
   BOOKING_STATUS, EXPIRY_STATUS, STOCK_STATUS, bookingLink, needsAttention,
@@ -22,37 +22,29 @@ let todayBookings = []; // today's bookings except cancelled ones, in time order
 let pendingCount = 0; // new bookings (today and later) waiting for confirmation
 let medicinesToCheck = [];
 let hours = [];
+let closures = []; // tanggal libur praktik: [{ id, closed_on, note }]
 let loadedAt = 0;
-let firstLoad = true;
 let shownNowIndex = -1; // where the "Sekarang" line is in the timeline
 let week = []; // [{ date, in, out }] for the last 7 days, today last
 let selectedDay = 6;
-const hero = $('hero');
 const toggle = $('open-toggle');
 const list = $('today-list');
 const bars = $('week-bars');
 
 $('name').textContent = titledName(profile.full_name, profile.profession);
+$('board-name').textContent = practice.name;
+$('board-sip').textContent = practice.sip_number ? `SIP ${practice.sip_number}` : '';
 
-/* ---------- Time of day: sky, greeting and clock ---------- */
-// [until hour, sky, greeting, emoji]
-const PERIODS = [
-  [4, 'malam', 'Selamat malam', '🌙'],
-  [11, 'pagi', 'Selamat pagi', '🌤️'],
-  [15, 'siang', 'Selamat siang', '☀️'],
-  [19, 'sore', 'Selamat sore', '🌇'],
-  [24, 'malam', 'Selamat malam', '🌙'],
-];
+/* ---------- Greeting and clock ---------- */
+// [until hour, greeting]
+const PERIODS = [[4, 'Selamat malam'], [11, 'Selamat pagi'], [15, 'Selamat siang'], [19, 'Selamat sore'], [24, 'Selamat malam']];
 
 /** Current local time as "HH:MM", comparable with the database's "HH:MM:SS". */
 const nowTime = () => new Date().toTimeString().slice(0, 5);
 
 function tick() {
   const now = new Date();
-  const [, sky, hello, emoji] = PERIODS.find(([until]) => now.getHours() < until);
-  $('hero').dataset.time = sky;
-  $('sky-emoji').textContent = emoji;
-  $('hello').textContent = `${hello},`;
+  $('hello').textContent = `${PERIODS.find(([until]) => now.getHours() < until)[1]},`;
   $('clock').textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   $('today').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
   if (todayISO() !== today) {
@@ -63,25 +55,12 @@ function tick() {
   if (loadedAt && nowIndex() !== shownNowIndex) renderToday();
 }
 
-// The sun / moon drifts a little with the mouse.
-if (window.matchMedia('(hover: hover)').matches) {
-  hero.addEventListener('pointermove', (event) => {
-    const box = hero.getBoundingClientRect();
-    hero.style.setProperty('--px', ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
-    hero.style.setProperty('--py', ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
-  });
-  hero.addEventListener('pointerleave', () => {
-    hero.style.removeProperty('--px');
-    hero.style.removeProperty('--py');
-  });
-}
-
 /* ---------- Open / closed ---------- */
 toggle.checked = practice.is_open;
 
 toggle.addEventListener('change', async () => {
   const isOpen = toggle.checked;
-  showStatus(true);
+  showStatus();
   try {
     await updateRow('practices', practice.id, { is_open: isOpen });
     practice.is_open = isOpen;
@@ -94,10 +73,14 @@ toggle.addEventListener('change', async () => {
   }
 });
 
-/** Today's practice sessions, e.g. [{ opens_at: '08:00:00', closes_at: '12:00:00' }]. */
-const todaySessions = () => hours.filter((h) => h.day_of_week === new Date().getDay());
+const closureOn = (iso) => closures.find((c) => c.closed_on === iso);
 
-function showStatus(changed = false) {
+/** Today's practice sessions, e.g. [{ opens_at: '08:00:00', closes_at: '12:00:00' }]. Empty on a day off. */
+const todaySessions = () => (closureOn(todayISO()) ? [] : hours.filter((h) => h.day_of_week === new Date().getDay()));
+
+const sessionText = (sessions) => sessions.map((s) => `${shortTime(s.opens_at)}–${shortTime(s.closes_at)}`).join(' dan ');
+
+function showStatus() {
   const isOpen = toggle.checked;
   const card = $('status-card');
   const sessions = todaySessions();
@@ -105,21 +88,20 @@ function showStatus(changed = false) {
   const inSession = sessions.some((s) => s.opens_at.slice(0, 5) <= time && time < s.closes_at.slice(0, 5));
   const afterHours = sessions.length > 0 && time >= sessions.at(-1).closes_at.slice(0, 5);
 
+  if (loadedAt) {
+    const dayOff = closureOn(todayISO());
+    if (dayOff) $('board-hours').textContent = `Hari ini libur${dayOff.note ? ` (${dayOff.note})` : ''}`;
+    else if (!hours.length) $('board-hours').innerHTML = `Jadwal belum diatur. <a class="text-white" href="${PAGES.practice}">Atur jadwal praktik</a>`;
+    else $('board-hours').textContent = sessions.length ? `Hari ini buka ${sessionText(sessions)}` : 'Hari ini tidak ada jadwal praktik';
+  }
+
   card.classList.toggle('is-open', isOpen);
   card.classList.toggle('is-nudge', inSession !== isOpen && (inSession || afterHours));
-  $('status-title').textContent = isOpen ? 'Praktik sedang BUKA' : 'Praktik sedang TUTUP';
+  $('status-title').textContent = isOpen ? 'Praktik buka' : 'Praktik tutup';
   let hint;
-  if (isOpen) {
-    hint = afterHours ? 'Jam praktik hari ini sudah lewat. Geser untuk menutup.' : 'Pasien melihat praktik BUKA di halaman booking.';
-  } else {
-    hint = inSession ? 'Sekarang jam praktik Anda. Geser untuk membuka.' : 'Geser untuk membuka. Pasien melihat status ini di halaman booking.';
-  }
+  if (isOpen) hint = afterHours ? 'Jam praktik hari ini sudah lewat. Geser untuk menutup.' : 'Pasien melihat status ini di halaman booking.';
+  else hint = inSession ? 'Sekarang jam praktik Anda. Geser untuk membuka.' : 'Geser saat Anda mulai praktik.';
   $('status-hint').textContent = hint;
-  if (changed) {
-    card.classList.remove('bump');
-    void card.offsetWidth; // restart the animation
-    card.classList.add('bump');
-  }
 }
 
 /* ---------- Load everything ---------- */
@@ -127,7 +109,7 @@ async function load() {
   today = todayISO();
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
   try {
-    const [bookings, pending, money, patients, medicines, practiceHours] = await Promise.all([
+    const [bookings, pending, money, patients, medicines, practiceHours, daysOff] = await Promise.all([
       api('bookings.php', { params: { view: 'today', date: today } }),
       api('bookings.php', { params: { view: 'pending_count', date: today } }),
       api('transactions.php', { params: { from: todayISO(-6) } }),
@@ -135,6 +117,7 @@ async function load() {
       // The medicine card is a hint: if it can't load, the rest of Beranda still shows.
       api('medicine_inventory.php').then((rows) => rows.filter((m) => m.is_active)).catch(() => []),
       api('practice_hours.php'),
+      api('practice_closures.php').catch(() => []),
     ]);
     const patientCount = patients.total;
     const newPatients = patients.since;
@@ -142,107 +125,64 @@ async function load() {
     pendingCount = pending.count;
     medicinesToCheck = medicines.filter(needsAttention);
     hours = practiceHours;
+    closures = daysOff;
     loadedAt = Date.now();
 
     renderStats({ money, patientCount, newPatients });
     renderWeek(money);
-    renderHero();
+    renderTodo();
     renderToday();
     showStatus();
     if (holidays) renderHolidays(); // practice hours may have changed the "Ada jadwal praktik" notes
-    firstLoad = false;
   } catch (error) {
     toast(appError(error), 'error');
   }
 }
 
-/* ---------- Hero: summary sentence, progress and things to do ---------- */
-function renderHero() {
-  const total = todayBookings.length;
-  const done = todayBookings.filter((b) => b.status === 'selesai').length;
-  const waiting = todayBookings.filter((b) => b.status === 'baru').length;
-
-  let summary;
-  if (!total) summary = 'Belum ada pasien booking hari ini. Bagikan link booking supaya pasien bisa daftar sendiri ✨';
-  else if (done === total) summary = `Semua ${total} pasien hari ini sudah dilayani. Kerja bagus! 🎉`;
-  else {
-    summary = `Ada ${total} pasien hari ini${done ? `, ${done} sudah dilayani` : ''}`
-      + `${waiting ? `. ${waiting} masih menunggu konfirmasi` : ''}.`;
-  }
-  $('hero-summary').textContent = summary;
-
-  $('progress').hidden = !total;
-  if (total) {
-    $('progress-count').textContent = `${done}/${total}`;
-    const ring = $('progress-ring');
-    const length = Number(ring.getAttribute('stroke-dasharray'));
-    requestAnimationFrame(() => ring.setAttribute('stroke-dashoffset', String(length * (1 - done / total))));
-  }
-
-  const sessions = todaySessions();
-  const chips = [];
-  if (pendingCount) {
-    chips.push(`<a class="dash-chip is-alert" href="${PAGES.bookings}">
-      <span class="dash-chip-count">${pendingCount}</span>booking perlu dikonfirmasi <span aria-hidden="true">→</span></a>`);
-  }
-  if (medicinesToCheck.length) {
-    chips.push(`<button type="button" class="dash-chip" data-show-medicines aria-haspopup="dialog">
-      <span aria-hidden="true">💊</span>${medicinesToCheck.length} obat perlu dicek</button>`);
-  }
-  if (!hours.length) {
-    chips.push(`<a class="dash-chip" href="${PAGES.practice}"><span aria-hidden="true">🕒</span>Atur jadwal praktik <span aria-hidden="true">→</span></a>`);
-  } else {
-    chips.push(`<span class="dash-chip flex-wrap"><span aria-hidden="true">📅</span>${sessions.length
-      ? `Jadwal hari ini ${sessions.map((s) => `<span class="whitespace-nowrap">${shortTime(s.opens_at)}–${shortTime(s.closes_at)}</span>`).join(' · ')}`
-      : 'Hari ini tidak ada jadwal praktik'}</span>`);
-  }
-  $('hero-chips').innerHTML = chips.join('');
+/* ---------- Perlu ditangani ---------- */
+/** Satu baris: angka, judul, keterangan. Menuju halaman lain (href) atau membuka daftar di sini (action). */
+function todoRow({ count, title, hint, href, action, tone }) {
+  const inner = `<span class="todo-count">${count}</span>
+    <span class="min-w-0"><strong>${title}</strong><small>${hint}</small></span>${icon('chevron-right')}`;
+  return href
+    ? `<a class="todo-row is-${tone}" href="${href}">${inner}</a>`
+    : `<button type="button" class="todo-row is-${tone}" data-todo="${action}" aria-haspopup="dialog">${inner}</button>`;
 }
 
-/* ---------- Summary tiles ---------- */
+function renderTodo() {
+  const rows = [];
+  if (pendingCount) {
+    rows.push({ count: pendingCount, title: 'Booking menunggu konfirmasi', hint: 'Pasien belum tahu janjinya diterima', href: PAGES.bookings, tone: 'urgent' });
+  }
+  const waiting = todayBookings.filter((b) => b.status === 'dikonfirmasi').length;
+  if (waiting) {
+    rows.push({ count: waiting, title: 'Pasien belum dilayani hari ini', hint: 'Tandai selesai untuk mencatat pembayaran', href: PAGES.bookings, tone: 'normal' });
+  }
+  const unusable = medicinesToCheck.filter((m) => m.stock_status === 'habis' || m.expiry_status === 'kedaluwarsa').length;
+  if (medicinesToCheck.length) {
+    rows.push({
+      count: medicinesToCheck.length, title: 'Obat perlu dicek', action: 'medicines', tone: 'warn',
+      hint: unusable ? `${unusable} habis atau kedaluwarsa` : 'Stok menipis atau segera kedaluwarsa',
+    });
+  }
+  const box = $('todo-list');
+  box.removeAttribute('aria-busy');
+  box.innerHTML = rows.length
+    ? rows.map(todoRow).join('')
+    : `<div class="todo-empty">${icon('circle-check')}<p>Tidak ada yang tertunda. Booking baru akan muncul di sini.</p></div>`;
+}
+
+/* ---------- Angka hari ini ---------- */
 function renderStats({ money, patientCount, newPatients }) {
   const incomeOn = (date) => money.filter((t) => t.kind === 'masuk' && t.occurred_on === date)
     .reduce((sum, t) => sum + t.amount, 0);
   const income = incomeOn(today);
   const yesterday = incomeOn(todayISO(-1));
-  const show = (id, value, format) => (firstLoad ? countUp($(id), value, format) : ($(id).textContent = (format ?? String)(value)));
 
-  show('stat-bookings', todayBookings.length);
-  show('stat-income', income, rupiah);
-  show('stat-patients', patientCount);
-  show('stat-medicines', medicinesToCheck.length);
-  renderBookingNote();
-
-  const incomeNote = $('note-income');
-  incomeNote.className = 'dash-stat-note';
-  if (income === yesterday) incomeNote.textContent = income ? 'Sama dengan kemarin' : 'Belum ada uang masuk';
-  else {
-    incomeNote.classList.add(income > yesterday ? 'is-up' : 'is-down');
-    incomeNote.textContent = `${income > yesterday ? '▲' : '▼'} ${rupiah(Math.abs(income - yesterday))} dari kemarin`;
-  }
-
-  const patientNote = $('note-patients');
-  patientNote.className = `dash-stat-note${newPatients ? ' is-up' : ''}`;
-  patientNote.textContent = newPatients ? `+${newPatients} baru minggu ini` : 'Belum ada pasien baru minggu ini';
-
-  const card = $('medicine-card');
-  const empty = medicinesToCheck.filter((m) => m.stock_status === 'habis' || m.expiry_status === 'kedaluwarsa').length;
-  card.classList.toggle('tone-red', empty > 0);
-  card.classList.toggle('tone-yellow', empty === 0);
-  const medicineNote = $('note-medicines');
-  medicineNote.className = `dash-stat-note${medicinesToCheck.length ? ' is-down' : ' is-up'}`;
-  medicineNote.textContent = medicinesToCheck.length
-    ? (empty ? `${empty} habis / kedaluwarsa` : 'Stok menipis atau segera ED')
-    : '✓ Semua obat aman';
-}
-
-function renderBookingNote() {
-  const done = todayBookings.filter((b) => b.status === 'selesai').length;
-  const waiting = todayBookings.filter((b) => b.status === 'baru').length;
-  const parts = [];
-  if (waiting) parts.push(`${waiting} perlu konfirmasi`);
-  if (done) parts.push(`${done} selesai`);
-  $('note-bookings').textContent = todayBookings.length ? parts.join(' · ') || 'Semua sudah dikonfirmasi' : 'Belum ada booking';
+  $('stat-income').textContent = rupiah(income);
+  $('stat-patients').textContent = patientCount;
+  $('note-income').textContent = `Kemarin ${rupiah(yesterday)}`;
+  $('note-patients').textContent = newPatients ? `${newPatients} baru minggu ini` : 'Belum ada yang baru minggu ini';
 }
 
 /* ---------- Today's patients (timeline) ---------- */
@@ -254,49 +194,48 @@ function nowIndex() {
   return next === -1 ? todayBookings.length : next;
 }
 
-function renderToday(flashId = null) {
+function renderToday() {
   const total = todayBookings.length;
   const done = todayBookings.filter((b) => b.status === 'selesai').length;
   list.removeAttribute('aria-busy');
-  $('today-sub').textContent = total ? `${total} pasien · ${done} sudah dilayani` : 'Urut sesuai jam booking';
+  $('today-sub').textContent = total ? `${done} dari ${total} sudah dilayani` : 'Urut sesuai jam booking';
 
   if (!total) {
     shownNowIndex = -1;
     list.innerHTML = `
       <li class="empty-state">
-        <p class="empty-icon" aria-hidden="true">☕</p>
+        <p class="empty-icon">${icon('calendar-days')}</p>
         <p class="muted">Belum ada pasien booking hari ini.</p>
         <div class="row justify-center">
-          <a class="btn btn-ghost btn-small" href="#share">🔗 Bagikan link booking</a>
-          <a class="btn btn-primary btn-small" href="${PAGES.bookings}?new=1">+ Tambah booking</a>
+          <a class="btn btn-ghost btn-small" href="#share">Bagikan link booking</a>
+          <a class="btn btn-primary btn-small" href="${PAGES.bookings}?new=1">${icon('plus')} Tambah booking</a>
         </div>
       </li>`;
     return;
   }
 
   shownNowIndex = nowIndex();
-  const nowLine = `<li class="tl-now"><span></span><span class="tl-now-line">Sekarang</span></li>`;
-  list.innerHTML = todayBookings.map((b, i) => (i === shownNowIndex ? nowLine : '') + timelineItem(b, i, flashId)).join('')
+  const nowLine = '<li class="tl-now">Sekarang</li>';
+  list.innerHTML = todayBookings.map((b, i) => (i === shownNowIndex ? nowLine : '') + timelineItem(b)).join('')
     + (shownNowIndex === total ? nowLine : '');
 }
 
-function timelineItem(b, i, flashId) {
+function timelineItem(b) {
   const status = BOOKING_STATUS[b.status];
   let action = '';
   if (b.status === 'baru') {
-    action = `<button type="button" class="btn btn-success btn-small" data-confirm="${b.id}">✓ Konfirmasi</button>`;
+    action = `<button type="button" class="btn btn-primary btn-small" data-confirm="${b.id}">Konfirmasi</button>`;
   } else if (b.status === 'dikonfirmasi') {
     action = `<a class="btn btn-wa btn-small" href="${waLink(b.patient_phone, confirmMessage(b))}" target="_blank" rel="noopener"
-      aria-label="Kabari ${escapeHtml(b.patient_name)} lewat WhatsApp">💬 Kabari</a>`;
+      aria-label="Kabari ${escapeHtml(b.patient_name)} lewat WhatsApp">${icon('message-circle')} Kabari</a>`;
   }
-  const classes = ['tl-item', firstLoad ? 'tl-enter' : '', b.id === flashId ? 'tl-flash' : ''].filter(Boolean).join(' ');
   return `
-    <li class="${classes}" data-status="${b.status}" style="--i:${i}">
-      <span class="tl-time">${b.booking_time ? shortTime(b.booking_time) : '—'}</span>
+    <li class="tl-item" data-status="${b.status}">
+      <span class="tl-time">${b.booking_time ? shortTime(b.booking_time) : 'Antre'}</span>
       <div class="tl-card">
         <button type="button" class="tl-open" data-booking="${b.id}" aria-haspopup="dialog">
           <span class="tl-name">${escapeHtml(b.patient_name)}</span>
-          <span class="tl-sub">${escapeHtml(b.service ?? 'Layanan')}${b.source === 'online' ? ' · 🌐 Online' : ''}</span>
+          <span class="tl-sub">${escapeHtml(b.service ?? 'Layanan')}${b.patient_user_id ? ', dari aplikasi' : b.source === 'online' ? ', booking online' : ''}</span>
         </button>
         <div class="tl-side">
           <span class="badge badge-${status.tone}">${status.label}</span>
@@ -320,14 +259,13 @@ list.addEventListener('click', async (event) => {
       await updateRow('bookings', booking.id, { status: 'dikonfirmasi' });
       booking.status = 'dikonfirmasi';
       pendingCount = Math.max(0, pendingCount - 1);
-      renderToday(booking.id);
-      renderHero();
-      renderBookingNote();
+      renderToday();
+      renderTodo();
       refreshNavBadges();
-      toast('Dikonfirmasi. Tekan “Kabari” untuk memberi tahu pasien lewat WhatsApp.');
+      toast(booking.patient_user_id ? 'Dikonfirmasi. Pasien diberi tahu lewat aplikasinya.' : 'Dikonfirmasi. Tekan “Kabari” untuk memberi tahu pasien.');
     } catch (error) {
       confirmButton.disabled = false;
-      confirmButton.textContent = '✓ Konfirmasi';
+      confirmButton.textContent = 'Konfirmasi';
       toast(appError(error), 'error');
     }
     return;
@@ -342,18 +280,18 @@ list.addEventListener('click', async (event) => {
     ['Jam', b.booking_time ? shortTime(b.booking_time) : 'Belum ditentukan'],
     ['Layanan', b.service ?? 'Layanan'],
     ['No. HP / WA', b.patient_phone],
-    ['Daftar lewat', b.source === 'online' ? '🌐 Online' : 'Manual'],
+    ['Daftar lewat', b.patient_user_id ? 'Aplikasi Nakesa Patient' : b.source === 'online' ? 'Link booking' : 'Dicatat manual'],
   ];
   openPopup({
     title: b.patient_name,
     body: `
       <span class="badge badge-${status.tone} justify-self-start">${status.label}</span>
       <dl class="detail-list">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
-      ${b.complaint ? `<div class="note-box">📝 ${escapeHtml(b.complaint)}</div>` : ''}`,
+      ${b.complaint ? `<div class="note-box">${escapeHtml(b.complaint)}</div>` : ''}`,
     footer: `
-      <a class="btn btn-wa" href="${waLink(b.patient_phone)}" target="_blank" rel="noopener">💬 Chat WhatsApp</a>
-      <a class="btn btn-ghost" href="${PAGES.prescriptions}?new=1&patient=${encodeURIComponent(b.patient_name)}&booking=${b.id}">📝 Buat resep</a>
-      <a class="btn btn-ghost" href="${PAGES.bookings}">📅 Buka halaman Booking</a>`,
+      <a class="btn btn-wa" href="${waLink(b.patient_phone)}" target="_blank" rel="noopener">${icon('message-circle')} Chat WhatsApp</a>
+      <a class="btn btn-ghost" href="${PAGES.prescriptions}?new=1&patient=${encodeURIComponent(b.patient_name)}&booking=${b.id}">${icon('clipboard-list')} Buat resep</a>
+      <a class="btn btn-ghost" href="${PAGES.bookings}">Buka halaman Booking</a>`,
   });
 });
 
@@ -430,7 +368,7 @@ function selectDay(i) {
     return;
   }
   readout.innerHTML = `<strong>${rupiah(day.in)}</strong>
-    <span>masuk · ${dayName(i)}${day.out ? ` · keluar ${rupiah(day.out)}` : ''}</span>`;
+    <span>${dayName(i)}${day.out ? `, keluar ${rupiah(day.out)}` : ''}</span>`;
 }
 
 bars.addEventListener('click', (event) => {
@@ -450,16 +388,16 @@ bars.addEventListener('pointerleave', (event) => {
 });
 
 /* ---------- Medicines to check ---------- */
-// The tile and the hero chip open the list right here instead of leaving the page.
+// "Obat perlu dicek" opens the list right here instead of leaving the page.
 function showMedicines() {
   openPopup({
     title: 'Obat perlu dicek',
     body: medicinesToCheck.length
       ? `<div>${medicinesToCheck.map((m) => {
-        const expiry = m.nearest_expiry ? ` · ED ${formatDate(m.nearest_expiry, { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
+        const expiry = m.nearest_expiry ? `, kedaluwarsa ${formatDate(m.nearest_expiry, { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
         const badges = [
           m.stock_status !== 'aman' ? `<span class="badge badge-${STOCK_STATUS[m.stock_status].tone}">${STOCK_STATUS[m.stock_status].label}</span>` : '',
-          m.expiry_status !== 'aman' ? `<span class="badge badge-${EXPIRY_STATUS[m.expiry_status].tone}">${EXPIRY_STATUS[m.expiry_status].icon} ${EXPIRY_STATUS[m.expiry_status].label}</span>` : '',
+          m.expiry_status !== 'aman' ? `<span class="badge badge-${EXPIRY_STATUS[m.expiry_status].tone}">${EXPIRY_STATUS[m.expiry_status].label}</span>` : '',
         ].join('');
         return `
           <a class="mini-row text-inherit no-underline" href="${PAGES.medicine}?id=${m.id}">
@@ -470,23 +408,19 @@ function showMedicines() {
             <span class="flex flex-wrap justify-end gap-1">${badges}</span>
           </a>`;
       }).join('')}</div>`
-      : '<div class="empty-state"><p class="empty-icon" aria-hidden="true">✅</p><p class="muted">Semua obat aman.</p></div>',
-    footer: `<a class="btn btn-primary" href="${PAGES.medicines}?filter=check">💊 Buka Database Obat</a>`,
+      : `<div class="empty-state"><p class="empty-icon">${icon('circle-check')}</p><p class="muted">Semua obat aman.</p></div>`,
+    footer: `<a class="btn btn-primary" href="${PAGES.medicines}?filter=check">Buka daftar obat</a>`,
   });
 }
 
-$('medicine-card').addEventListener('click', (event) => {
-  event.preventDefault();
-  showMedicines();
-});
-$('hero-chips').addEventListener('click', (event) => {
-  if (event.target.closest('[data-show-medicines]')) showMedicines();
+$('todo-list').addEventListener('click', (event) => {
+  if (event.target.closest('[data-todo="medicines"]')) showMedicines();
 });
 
 /* ---------- Libur nasional terdekat (Week 4: data dari API) ---------- */
 // Task 01 (Connect to API) ada di ../holidays.js: fetch → cek response.ok → response.json() → olah data.
 // Gaya Single Page Application: data diambil di belakang layar lalu hanya kartu ini yang diperbarui,
-// halaman tidak pernah di-refresh (juga saat menekan "Muat ulang" atau "Coba Lagi").
+// halaman tidak pernah di-refresh (juga saat menekan "Muat ulang" atau "Coba lagi").
 const holidayList = $('holiday-list');
 const holidayStatus = $('holiday-status');
 const holidayReload = $('holiday-reload');
@@ -515,7 +449,7 @@ async function loadHolidays() {
     holidays = await fetchHolidays();
     // BERHASIL: tanda hijau + jam dimuat, lalu data ditampilkan.
     const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    setHolidayStatus('ok', `Data berhasil dimuat · ${time}`);
+    setHolidayStatus('ok', `Data dimuat pukul ${time}`);
     renderHolidays();
   } catch (error) {
     // GAGAL: pesan yang mudah dipahami + tombol untuk mencoba lagi.
@@ -523,10 +457,10 @@ async function loadHolidays() {
     setHolidayStatus('error', 'Gagal dimuat');
     holidayList.innerHTML = `
       <li class="empty-state">
-        <p class="empty-icon" aria-hidden="true">⚠️</p>
+        <p class="empty-icon">${icon('triangle-alert')}</p>
         <p class="font-semibold text-ink">Gagal mengambil data libur nasional</p>
         <p class="muted">Periksa koneksi internet Anda, lalu coba lagi.</p>
-        <button type="button" class="btn btn-primary btn-small" data-retry>↻ Coba Lagi</button>
+        <button type="button" class="btn btn-primary btn-small" data-retry>${icon('refresh-cw')} Coba lagi</button>
       </li>`;
   } finally {
     holidayList.removeAttribute('aria-busy');
@@ -553,7 +487,7 @@ function renderHolidays() {
   if (!upcoming.length) {
     holidayList.innerHTML = `
       <li class="empty-state">
-        <p class="empty-icon" aria-hidden="true">📅</p>
+        <p class="empty-icon">${icon('calendar-days')}</p>
         <p class="muted">Belum ada data libur nasional berikutnya.</p>
       </li>`;
     return;
@@ -569,9 +503,17 @@ function renderHolidays() {
       holiday.jointLeave ? '<span class="badge badge-blue">Cuti bersama</span>' : '',
       holiday.tentative ? '<span class="badge badge-gray">Tanggal belum pasti</span>' : '',
     ].join('');
-    const practiceNote = sessions.length
-      ? `<p class="holiday-note">🩺 Ada jadwal praktik ${sessions.map((s) => `${shortTime(s.opens_at)}–${shortTime(s.closes_at)}`).join(' & ')}. Kabari pasien kalau praktik tutup.</p>`
-      : '';
+    // Tanggal merah yang bertepatan dengan hari praktik: bisa langsung diliburkan dari sini, sehingga tanggal
+    // itu tidak bisa dipesan lagi dari link booking maupun aplikasi pasien.
+    const dayOff = closureOn(holiday.date);
+    let practiceNote = '';
+    if (dayOff) {
+      practiceNote = `<p class="holiday-note is-off">Praktik libur. Pasien tidak bisa booking tanggal ini.
+        <button type="button" class="link-btn" data-open-day="${dayOff.id}">Batalkan libur</button></p>`;
+    } else if (sessions.length) {
+      practiceNote = `<p class="holiday-note">Jadwal Anda hari itu ${sessionText(sessions)}.
+        <button type="button" class="link-btn" data-close-day="${holiday.date}" data-name="${escapeHtml(holiday.name)}">Liburkan praktik</button></p>`;
+    }
 
     html += `
       <li class="holiday-item">
@@ -581,7 +523,7 @@ function renderHolidays() {
         </span>
         <div class="min-w-0 flex-1">
           <p class="item-title">${escapeHtml(holiday.name)}</p>
-          <p class="item-sub">${formatDate(holiday.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · <strong class="whitespace-nowrap text-ink">${countdown(holiday.date)}</strong></p>
+          <p class="item-sub">${formatDate(holiday.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, <strong class="whitespace-nowrap text-ink">${countdown(holiday.date).toLowerCase()}</strong></p>
           ${badges ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${badges}</div>` : ''}
           ${practiceNote}
         </div>
@@ -591,8 +533,32 @@ function renderHolidays() {
 }
 
 holidayReload.addEventListener('click', loadHolidays);
-holidayList.addEventListener('click', (event) => {
-  if (event.target.closest('[data-retry]')) loadHolidays();
+holidayList.addEventListener('click', async (event) => {
+  if (event.target.closest('[data-retry]')) return loadHolidays();
+  const close = event.target.closest('[data-close-day]');
+  const open = event.target.closest('[data-open-day]');
+  if (!close && !open) return;
+  try {
+    if (close) {
+      const date = close.dataset.closeDay;
+      const ok = await confirmDialog({
+        icon: 'calendar-off', tone: 'primary', title: `Liburkan praktik ${formatDate(date, { day: 'numeric', month: 'long' })}?`,
+        message: 'Tanggal ini tidak bisa dipesan lagi. Booking yang sudah ada tetap tercatat, jadi kabari pasiennya.',
+        confirmLabel: 'Ya, liburkan',
+      });
+      if (!ok) return;
+      closures.push(await insertRow('practice_closures', { closed_on: date, note: close.dataset.name.slice(0, 120) }));
+      toast('Praktik diliburkan pada tanggal itu');
+    } else {
+      await deleteRow('practice_closures', open.dataset.openDay);
+      closures = closures.filter((c) => c.id !== open.dataset.openDay);
+      toast('Libur dibatalkan. Tanggal itu bisa dipesan lagi.');
+    }
+    renderHolidays();
+    showStatus();
+  } catch (error) {
+    toast(appError(error), 'error');
+  }
 });
 
 /* ---------- Booking link: QR code + copy ---------- */
@@ -635,7 +601,7 @@ qrBox.addEventListener('click', async () => {
     title: 'Scan untuk booking',
     body: `<div class="qr-big">${svg}</div>
       <p class="text-center text-muted">Tunjukkan layar ini ke pasien. Pasien scan dengan kamera HP, lalu isi data booking.</p>`,
-    footer: '<button type="button" class="btn btn-ghost" id="popup-download-qr">⬇️ Unduh QR untuk dicetak</button>',
+    footer: `<button type="button" class="btn btn-ghost" id="popup-download-qr">${icon('download')} Unduh QR untuk dicetak</button>`,
   });
   popup.querySelector('#popup-download-qr').addEventListener('click', downloadQr);
 });
@@ -645,11 +611,11 @@ let copiedTimer;
 copyButton.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(link);
-    copyButton.textContent = '✓ Tersalin';
+    copyButton.innerHTML = `${icon('check')} Tersalin`;
     copyButton.classList.add('is-copied');
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => {
-      copyButton.textContent = '📋 Salin link';
+      copyButton.innerHTML = `${icon('copy')} Salin link`;
       copyButton.classList.remove('is-copied');
     }, 2000);
     toast('Link disalin');
@@ -671,3 +637,4 @@ await load();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && Date.now() - loadedAt > 60_000) load();
 });
+document.addEventListener('nakesa:new-booking', load); // booking baru masuk selagi halaman terbuka (js/shell.js)

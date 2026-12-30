@@ -1,5 +1,16 @@
 <?php
-// Pengaturan tetap untuk server NAKESA: lokasi data, aturan akun, profesi, kategori obat, dan contoh obat.
+// Pengaturan server NAKESA. Yang berbeda di setiap server (alamat, Supabase) dibaca dari .env; sisanya tetap:
+// lokasi data demo, aturan akun, profesi, kategori obat, dan contoh obat.
+
+// Terisi keduanya → data disimpan di Supabase, sama dengan aplikasi Nakesa Patient.
+// Kosong → mode demo: data di file JSON (Week 1–7), tanpa internet.
+define('SUPABASE_URL', rtrim(env('SUPABASE_URL'), '/'));
+define('SUPABASE_PUBLISHABLE_KEY', env('SUPABASE_PUBLISHABLE_KEY')); // jangan pernah diisi secret / service-role key
+define('LOGIN_GOOGLE', env('LOGIN_GOOGLE', 'true') === 'true');      // tombol "Lanjut dengan Google" (hanya di Supabase)
+
+define('APP_ENV', env('APP_ENV', 'local'));                          // "production" di server yang dibuka orang banyak
+define('APP_URL', rtrim(env('APP_URL', env('RENDER_EXTERNAL_URL')), '/')); // alamat website; kosong = ikut alamat yang dibuka
+define('CONTACT_EMAIL', env('CONTACT_EMAIL'));                       // tampil di halaman Kebijakan Privasi
 
 const DATA_DIR = __DIR__ . '/../data';     // data yang tersimpan saat aplikasi dipakai (tidak ikut di-commit)
 const SEED_DIR = __DIR__ . '/data/contoh'; // data awal (6 akun demo), disalin ke DATA_DIR saat pertama kali dibuka
@@ -8,9 +19,12 @@ const MIN_PASSWORD_LENGTH = 8;   // sama dengan MIN_PASSWORD_LENGTH di js/config
 const BOOKING_DAYS_AHEAD = 60;   // pasien bisa booking untuk hari ini sampai 60 hari ke depan
 const MAX_BOOKINGS_PER_PHONE = 3; // per hari, penahan spam booking online
 
-// Kunci profesi yang boleh dipilih (sama dengan PROFESSIONS di js/professions.js).
-const PROFESSION_KEYS = ['bidan', 'dokter_umum', 'dokter_gigi', 'dokter_spesialis', 'perawat',
-    'fisioterapis', 'psikolog', 'ahli_gizi', 'lainnya'];
+// Profesi yang boleh dipilih (kunci dan labelnya sama dengan PROFESSIONS di js/professions.js).
+const PROFESSION_LABELS = [
+    'bidan' => 'Bidan', 'dokter_umum' => 'Dokter Umum', 'dokter_gigi' => 'Dokter Gigi', 'dokter_spesialis' => 'Dokter Spesialis',
+    'perawat' => 'Perawat', 'fisioterapis' => 'Fisioterapis', 'psikolog' => 'Psikolog', 'ahli_gizi' => 'Ahli Gizi', 'lainnya' => 'Lainnya',
+];
+define('PROFESSION_KEYS', array_keys(PROFESSION_LABELS));
 
 // Kategori obat bawaan yang dilihat semua praktik (practice_id = null).
 const MEDICINE_CATEGORIES = [

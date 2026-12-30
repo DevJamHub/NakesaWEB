@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  addDaysISO, isDayOver, isWithinHours, markTaken, minutesOfDay, partOfDay, slotsOn, toMinutes, toTime, wibClock,
+  addDaysISO, firstOpenDate, isDayOver, isWithinHours, markTaken, minutesOfDay, partOfDay, slotsOn, toMinutes, toTime,
+  weekdayOf, wibClock,
 } from '../js/booking-slots.js';
 
 // Monday: two sessions (listed out of order on purpose), Tuesday: mornings only.
@@ -127,5 +128,29 @@ describe('wibClock / addDaysISO', () => {
     assert.equal(addDaysISO('2026-10-31', 1), '2026-11-01');
     assert.equal(addDaysISO('2026-12-31', 1), '2027-01-01');
     assert.equal(addDaysISO('2026-10-12', 60), '2026-12-11');
+  });
+});
+
+describe('firstOpenDate: tanggal pertama yang bisa dipesan', () => {
+  // HOURS: Senin 07.00–12.00 & 16.00–20.00, Selasa 07.00–09.00. 28 Desember 2026 = Senin.
+  const monday = (time) => ({ iso: '2026-12-28', minutes: toMinutes(time) });
+
+  it('hari ini kalau masih ada sesi yang belum selesai', () => {
+    assert.equal(weekdayOf('2026-12-28'), 1);
+    assert.equal(firstOpenDate(HOURS, [], monday('13:00')), '2026-12-28');
+  });
+
+  it('hari praktik berikutnya kalau semua sesi hari ini sudah selesai', () => {
+    assert.equal(firstOpenDate(HOURS, [], monday('20:00')), '2026-12-29');
+  });
+
+  it('melewati tanggal libur dan hari tanpa jadwal', () => {
+    const closures = [{ date: '2026-12-28', note: 'Cuti' }, { date: '2026-12-29', note: null }];
+    assert.equal(firstOpenDate(HOURS, closures, monday('08:00')), '2027-01-04'); // Senin berikutnya
+  });
+
+  it('tanpa jadwal: hari ini, kecuali sedang libur', () => {
+    assert.equal(firstOpenDate([], [], monday('08:00')), '2026-12-28');
+    assert.equal(firstOpenDate([], [{ date: '2026-12-28', note: null }], monday('08:00')), '2026-12-29');
   });
 });

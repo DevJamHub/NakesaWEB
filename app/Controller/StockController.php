@@ -8,7 +8,7 @@ class StockController
 
     public function __construct(Account $account)
     {
-        $this->inventory = new Inventory($account);
+        $this->inventory = $account->inventory();
     }
 
     /** Batch sebuah obat: nomor batch, kedaluwarsa, supplier, dan sisa stoknya. */

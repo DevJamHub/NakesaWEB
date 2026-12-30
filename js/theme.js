@@ -6,6 +6,8 @@
   var KEY = 'nakesa-theme';
   var root = document.documentElement;
   var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  // Ikon diambil relatif terhadap file ini, jadi sama di /html/, /php/, dan /layanan/.
+  var icons = document.currentScript.src.replace(/js\/theme\.js.*$/, 'img/icons.svg');
 
   function saved() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
@@ -21,7 +23,7 @@
       buttons[i].setAttribute('aria-pressed', String(dark));
       buttons[i].setAttribute('aria-label', dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
       buttons[i].title = dark ? 'Mode terang' : 'Mode gelap';
-      buttons[i].innerHTML = '<span class="theme-icon" aria-hidden="true">' + (dark ? '☀️' : '🌙') + '</span>';
+      buttons[i].innerHTML = '<svg class="icon theme-icon" aria-hidden="true"><use href="' + icons + '#' + (dark ? 'sun' : 'moon') + '"></use></svg>';
     }
   }
 

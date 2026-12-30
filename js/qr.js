@@ -1,9 +1,11 @@
 // QR code for the booking link: drawn on screen as SVG, and saved as a PNG poster
 // that the practice can print and put on the wall or the reception desk.
-import qrcode from 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
+import qrcode from './vendor/qrcode-generator.js'; // disimpan di repo: QR tetap jalan tanpa CDN
 import { escapeHtml } from './format.js';
 
 const INK = '#141413';
+const PAPAN = '#8A361D'; // oranye bata papan praktik (--papan di js/tailwind-setup.js)
+const FONT = '"Plus Jakarta Sans", system-ui, sans-serif';
 const QUIET = 2; // empty modules around the code, so phones can find its edges
 
 function makeQr(text) {
@@ -44,21 +46,36 @@ export async function downloadQrPoster(text, { title, fileName = 'qr-booking.png
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
 
-  let y = 150;
-  ctx.font = '700 60px Inter, system-ui, sans-serif';
-  for (const line of wrap(ctx, title, width - 160).slice(0, 2)) {
+  // Kepala poster: papan praktik dengan garis bingkai di dalamnya.
+  await document.fonts?.load(`800 60px ${FONT}`).catch(() => {});
+  ctx.font = `800 64px ${FONT}`;
+  const names = wrap(ctx, title, width - 260).slice(0, 2);
+  const board = 210 + names.length * 78;
+  ctx.fillStyle = PAPAN;
+  ctx.beginPath();
+  ctx.roundRect(60, 60, width - 120, board, 28);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(253, 238, 228, 0.45)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(78, 78, width - 156, board - 36, 18);
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  let y = 180;
+  for (const line of names) {
     ctx.fillText(line, width / 2, y);
-    y += 74;
+    y += 78;
   }
-  ctx.font = '500 40px Inter, system-ui, sans-serif';
-  ctx.fillStyle = '#c96442';
-  ctx.fillText('Scan untuk booking online', width / 2, y + 10);
+  ctx.font = `500 38px ${FONT}`;
+  ctx.fillStyle = '#FDEEE4';
+  ctx.fillText('Scan untuk booking online', width / 2, y + 6);
+  y = 60 + board;
 
   // Whole-pixel squares: fractional sizes leave thin seams that confuse phone cameras.
-  const cell = Math.floor(760 / (size + QUIET * 2));
+  const cell = Math.floor(720 / (size + QUIET * 2));
   const qrSize = cell * (size + QUIET * 2);
   const left = Math.round((width - qrSize) / 2);
-  const top = Math.round(y + 60);
+  const top = Math.round(y + 40);
   ctx.fillStyle = INK;
   for (let row = 0; row < size; row++) {
     for (let col = 0; col < size; col++) {
@@ -66,14 +83,14 @@ export async function downloadQrPoster(text, { title, fileName = 'qr-booking.png
     }
   }
 
-  ctx.font = '400 28px Inter, system-ui, sans-serif';
-  ctx.fillStyle = '#73726c';
+  ctx.font = `500 28px ${FONT}`;
+  ctx.fillStyle = '#6B6962';
   let linkY = top + qrSize + 70;
   for (const line of wrap(ctx, text, width - 160)) {
     ctx.fillText(line, width / 2, linkY);
     linkY += 38;
   }
-  ctx.font = '600 30px Inter, system-ui, sans-serif';
+  ctx.font = `600 28px ${FONT}`;
   ctx.fillText('Dibuat dengan NAKESA', width / 2, height - 60);
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));

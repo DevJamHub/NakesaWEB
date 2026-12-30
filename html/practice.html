@@ -6,6 +6,8 @@
   <meta name="description" content="Pengaturan praktik NAKESA.">
   <meta name="theme-color" content="#faf9f5">
   <title>Praktik — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -17,10 +19,9 @@
   <nav class="app-nav" id="app-nav" aria-label="Menu utama" hidden></nav>
 
   <main class="app-main" id="app-main" hidden>
-    <div class="mb-7">
-      <div class="mb-3 text-5xl leading-none" aria-hidden="true">🏥</div>
-      <h1>Praktik Saya</h1>
-      <p class="mt-1 text-muted">Status, jadwal, booking online, dan data praktik.</p>
+    <div class="mb-5">
+      <h1>Praktik saya</h1>
+      <p class="mt-0.5 text-[15px] text-muted">Status, jadwal, libur, booking online, dan data praktik.</p>
     </div>
 
     <!-- Open / closed -->
@@ -36,25 +37,42 @@
     </section>
 
     <!-- Laptop: schedule on the left, booking link and practice data on the right -->
-    <div class="mt-8 grid items-start gap-8 lg:grid-cols-2">
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
     <!-- Weekly schedule -->
     <section class="card" aria-labelledby="hours-title">
       <div class="mb-4 grid gap-1">
-        <h2 id="hours-title">🕒 Jadwal praktik</h2>
+        <h2 id="hours-title">Jadwal praktik</h2>
         <p class="text-sm text-muted">Nyalakan hari praktik dan isi jamnya. Bisa lebih dari satu sesi (misal pagi dan sore).</p>
       </div>
       <div id="days"></div>
-      <p class="dirty-note" id="hours-dirty" role="status" hidden>● Ada perubahan jadwal yang belum disimpan</p>
+      <p class="dirty-note" id="hours-dirty" role="status" hidden>Ada perubahan jadwal yang belum disimpan</p>
       <div id="hours-error" class="form-error mt-2.5" role="alert" hidden></div>
-      <button type="button" class="btn btn-primary btn-block mt-4" id="save-hours">Simpan Jadwal</button>
+      <button type="button" class="btn btn-primary btn-block mt-4" id="save-hours">Simpan jadwal</button>
     </section>
 
-    <div class="grid gap-8">
+    <div class="grid min-w-0 gap-4">
+    <!-- Days off -->
+    <section class="card grid gap-4" aria-labelledby="closure-title">
+      <div>
+        <h2 id="closure-title">Tanggal libur</h2>
+        <p class="mt-0.5 text-sm text-muted">Tanggal ini tidak bisa dipesan pasien, walaupun jadwal mingguannya buka.</p>
+      </div>
+      <form class="grid gap-3 sm:grid-cols-[164px_minmax(0,1fr)_auto] sm:items-end" id="closure-form" novalidate>
+        <div class="field"><label for="closed-on">Tanggal</label>
+          <input class="input min-w-0" id="closed-on" name="closed_on" type="date" required></div>
+        <div class="field"><label for="closed-note">Keterangan</label>
+          <input class="input min-w-0" id="closed-note" name="note" maxlength="120" placeholder="Contoh: Cuti tahun baru"></div>
+        <button type="submit" class="btn btn-ghost" id="closure-save">Tambah</button>
+      </form>
+      <div class="form-error" id="closure-error" role="alert" hidden></div>
+      <ul class="m-0 list-none p-0" id="closure-list"></ul>
+    </section>
+
     <!-- Online booking -->
     <section class="card grid gap-4" aria-labelledby="booking-title">
       <label class="switch">
         <span>
-          <strong class="text-lg font-semibold text-ink" id="booking-title">🌐 Terima booking online</strong>
+          <strong class="text-lg font-semibold text-ink" id="booking-title">Terima booking online</strong>
           <span class="block text-sm text-muted">Pasien bisa daftar sendiri lewat link di bawah.</span>
         </span>
         <input type="checkbox" id="booking-toggle">
@@ -65,11 +83,11 @@
         <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5">
           <div class="link-field">
             <span class="link-field-text" id="booking-link"></span>
-            <button type="button" class="btn btn-primary btn-small shrink-0" id="copy-link">📋 Salin link</button>
+            <button type="button" class="btn btn-primary btn-small shrink-0" id="copy-link"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#copy"></use></svg> Salin link</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="btn btn-ghost btn-small" id="download-qr">⬇️ Unduh QR untuk dicetak</button>
-            <a class="btn btn-ghost btn-small" id="open-link" target="_blank" rel="noopener">👀 Lihat halaman</a>
+            <button type="button" class="btn btn-ghost btn-small" id="download-qr"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#download"></use></svg> Unduh QR untuk dicetak</button>
+            <a class="btn btn-ghost btn-small" id="open-link" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#eye"></use></svg> Lihat halaman</a>
           </div>
         </div>
       </div>
@@ -77,7 +95,7 @@
 
     <!-- Practice info -->
     <section class="card" aria-labelledby="info-title">
-      <h2 class="mb-4" id="info-title">🏥 Data praktik</h2>
+      <h2 class="mb-4" id="info-title">Data praktik</h2>
       <form id="info-form" class="grid gap-4" novalidate>
         <div id="info-error" class="form-error" role="alert" hidden></div>
         <div class="field">
@@ -93,6 +111,11 @@
           <input class="input" id="specialty" name="specialty" maxlength="120">
         </div>
         <div class="field">
+          <label for="sip_number">Nomor SIP</label>
+          <input class="input" id="sip_number" name="sip_number" maxlength="60" placeholder="Surat Izin Praktik Anda" aria-describedby="sip-hint">
+          <p class="field-hint" id="sip-hint">Tampil di papan praktik yang dilihat pasien.</p>
+        </div>
+        <div class="field">
           <label for="phone">No. WhatsApp praktik</label>
           <input class="input" id="phone" name="phone" type="tel" inputmode="tel" maxlength="30">
           <p class="field-hint">Setelah booking online, pasien langsung diarahkan ke WhatsApp nomor ini.</p>
@@ -101,17 +124,17 @@
           <label for="address">Alamat</label>
           <textarea class="input" id="address" name="address" maxlength="300" rows="2"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary" id="save-info">Simpan Data Praktik</button>
+        <button type="submit" class="btn btn-primary" id="save-info">Simpan data praktik</button>
       </form>
     </section>
     </div>
     </div>
 
     <!-- Nakesa Patient: the practice's page in the patient app -->
-    <section class="np-panel mt-8" id="nakesa-patient" aria-labelledby="np-title">
+    <section class="np-panel mt-4" id="nakesa-patient" aria-labelledby="np-title">
       <div class="np-head">
         <div class="max-w-[580px]">
-          <span class="np-eyebrow">📱 Nakesa Patient</span>
+          <span class="np-eyebrow"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#smartphone"></use></svg> Nakesa Patient</span>
           <h2 class="mt-2" id="np-title">Tampil di aplikasi pasien</h2>
           <p class="mt-1 text-muted">Pasien bisa menemukan praktik Anda, melihat layanan dan jadwal, lalu membuat janji temu
             sendiri dari HP. Janji temunya langsung masuk ke menu Booking.</p>
@@ -170,17 +193,17 @@
             <div class="field">
               <span class="field-label">Lokasi di peta</span>
               <div class="np-location" id="np-location"></div>
-              <p class="field-hint">Untuk fitur “praktik terdekat” nanti. Tekan saat Anda sedang berada di tempat praktik.</p>
+              <p class="field-hint">Pasien melihat jarak dan rute ke praktik Anda. Tekan saat Anda sedang berada di tempat praktik.</p>
             </div>
-            <button type="submit" class="btn btn-primary" id="np-save">Simpan Profil Publik</button>
+            <button type="submit" class="btn btn-primary" id="np-save">Simpan profil publik</button>
           </form>
         </div>
 
         <!-- Live preview -->
         <div class="grid gap-3 lg:sticky lg:top-24">
-          <p class="text-center text-sm font-semibold text-muted">👀 Pratinjau di HP pasien</p>
+          <p class="text-center text-sm font-semibold text-muted">Pratinjau di HP pasien</p>
           <div id="np-preview"></div>
-          <a class="btn btn-ghost btn-small justify-self-center" href="services.html">🩺 Atur layanan &amp; harga</a>
+          <a class="btn btn-ghost btn-small justify-self-center" href="services.html"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#stethoscope"></use></svg> Atur layanan &amp; harga</a>
         </div>
       </div>
     </section>

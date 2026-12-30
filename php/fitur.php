@@ -51,6 +51,8 @@ $pageDescription = "$description Mendukung $professionCount profesi kesehatan.";
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#faf9f5">
   <title><?= e($pageTitle) ?></title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <meta name="description" content="<?= e($pageDescription) ?>">
   <meta property="og:type" content="website">
   <meta property="og:title" content="<?= e($pageTitle) ?>">
@@ -70,7 +72,7 @@ $pageDescription = "$description Mendukung $professionCount profesi kesehatan.";
         <span class="badge badge-gray"><?= e($course) ?> · Week <?= $currentWeek ?></span>
       </div>
       <div>
-        <h1 class="font-serif text-3xl" id="app-name"><?= e($appName) ?> <span class="text-accent">✻</span></h1>
+        <h1 class="text-3xl" id="app-name"><?= e($appName) ?></h1>
         <p class="font-medium text-muted"><?= e($tagline) ?></p>
       </div>
       <p class="text-ink"><?= e($description) ?></p>
@@ -163,7 +165,7 @@ $pageDescription = "$description Mendukung $professionCount profesi kesehatan.";
     </section>
 
     <p class="text-center text-sm text-muted">
-      Dibuat dengan <span class="font-serif font-semibold text-ink"><?= e($appName) ?></span> <span class="text-accent">✻</span><br>
+      Dibuat dengan <span class="font-semibold text-ink"><?= e($appName) ?></span><br>
       Halaman dibuat oleh PHP di server · <?= $generatedAt ?></p>
   </main>
 </body>

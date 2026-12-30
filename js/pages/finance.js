@@ -3,6 +3,7 @@
 import { api, deleteRow, insertRow, updateRow } from '../db.js';
 import { bindRupiahInput, escapeHtml, formatDate, parseRupiah, rupiah, toISODate, todayISO } from '../format.js';
 import { compactAmount, monthKey, monthlyTotals, niceMax, trendWindow } from '../finance-trend.js';
+import { icon } from '../icons.js';
 import { financeCategories } from '../professions.js';
 import {
   appError, closeDialog, confirmDialog, fillForm, formValues, startPage, toast, whileSaving,
@@ -18,11 +19,11 @@ title.textContent = `Keuangan ${practice.name}`;
 
 // Selector ID: ambil elemen dengan id="subjudul".
 const subtitle = document.querySelector('#subjudul');
-subtitle.textContent = 'Catat setiap uang masuk dan keluar supaya untung praktik terlihat jelas.';
+subtitle.textContent = 'Uang masuk dan keluar, tersusun seperti buku kas.';
 
 // Selector class: ambil elemen PERTAMA yang punya class="btn-success".
 const incomeButton = document.querySelector('.btn-success');
-incomeButton.textContent = '＋ Catat Uang Masuk';
+incomeButton.innerHTML = `${icon('plus')} Catat uang masuk`;
 
 const list = document.getElementById('list');
 const dialog = document.getElementById('tx-dialog');
@@ -46,7 +47,7 @@ bindRupiahInput(form.amount);
 async function load() {
   const monthName = month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   document.getElementById('month-label').textContent = monthName;
-  document.getElementById('ledger-sub').textContent = `${monthName} · ${practice.name}`;
+  document.getElementById('ledger-sub').textContent = `${monthName}, ${practice.name}`;
   const first = toISODate(month);
   const last = toISODate(new Date(month.getFullYear(), month.getMonth() + 1, 0));
   const trendLoaded = loadTrend(); // the chart loads alongside this month's list
@@ -149,11 +150,11 @@ function drawTrend() {
         ${trend.map((m) => `<span data-trend-label="${m.key}">${m.month.toLocaleDateString('id-ID', { month: 'short' })}</span>`).join('')}
       </div>
     </div>
-    <table class="sr-only">
+    <div class="sr-only"><table>
       <caption>Uang masuk dan keluar per bulan</caption>
       <thead><tr><th scope="col">Bulan</th><th scope="col">Uang masuk</th><th scope="col">Uang keluar</th><th scope="col">Sisa</th></tr></thead>
       <tbody></tbody>
-    </table>`;
+    </table></div>`;
 }
 
 const signedRupiah = (amount) => `${amount < 0 ? '−' : ''}${rupiah(Math.abs(amount))}`;
@@ -238,7 +239,7 @@ breakdownButton.addEventListener('click', () => {
   const opening = breakdown.hidden;
   breakdown.hidden = !opening;
   breakdownButton.setAttribute('aria-expanded', String(opening));
-  breakdownButton.textContent = opening ? '📊 Tutup Rincian' : '📊 Lihat Rincian per Kategori';
+  breakdownButton.innerHTML = `${icon('chart-column')} ${opening ? 'Tutup rincian' : 'Lihat rincian per kategori'}`;
   renderBreakdown();
 });
 
@@ -264,7 +265,7 @@ function breakdownSection(kind, heading) {
       <div class="grid gap-1 py-1.5">
         <div class="flex justify-between gap-2.5 font-semibold">
           <span>${escapeHtml(category)}</span>
-          <span class="${moneyClass(kind)}">${rupiah(amount)} · ${percent}%</span>
+          <span class="${moneyClass(kind)}">${rupiah(amount)} (${percent}%)</span>
         </div>
         <div class="h-2 rounded-full bg-line overflow-hidden"><span class="block h-full rounded-full ${kind === 'masuk' ? 'bg-green' : 'bg-red'}" style="width:${percent}%"></span></div>
       </div>`;
@@ -338,7 +339,7 @@ function ledgerTable(shown, filtered, q, closingBalance) {
       </tr>`;
   }).join('');
 
-  const message = `<span class="mb-1 block text-3xl" aria-hidden="true">📒</span>${emptyText(q)}`;
+  const message = `${emptyText(q)}`;
   const empty = `<tr>${noCell}
     <td colspan="5" class="ledger-wide py-8 text-center text-muted">${message}</td>
     <td colspan="4" class="ledger-narrow py-8 text-center text-muted">${message}</td></tr>`;
@@ -442,7 +443,7 @@ function openForm(tx, kind = 'masuk') {
   renderCategories(tx?.kind ?? kind, tx?.category);
   otherInput.value = '';
   showOtherInput();
-  document.getElementById('dialog-title').textContent = tx ? 'Ubah Catatan' : 'Catat Uang';
+  document.getElementById('dialog-title').textContent = tx ? 'Ubah catatan' : 'Catat uang';
   document.getElementById('delete').hidden = !tx;
   errorBox.hidden = true;
   dialog.showModal();
@@ -493,8 +494,8 @@ function fail(message) {
 document.getElementById('delete').addEventListener('click', async () => {
   if (!editing) return;
   const ok = await confirmDialog({
-    icon: '🗑️', title: 'Hapus catatan ini?',
-    message: `${editing.category} · ${rupiah(editing.amount)}`, confirmLabel: 'Ya, hapus',
+    icon: 'trash-2', title: 'Hapus catatan ini?',
+    message: `${editing.category}, ${rupiah(editing.amount)}`, confirmLabel: 'Ya, hapus',
   });
   if (!ok) return;
   try {

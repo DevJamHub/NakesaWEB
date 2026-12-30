@@ -2,14 +2,10 @@ import { PAGES } from '../config.js';
 import { signInWithEmail } from '../auth.js';
 import { friendlyError } from '../errors.js';
 import {
-  applyProviderConfig, clearAlert, initOAuthButtons, initPasswordToggles,
-  redirectIfSignedIn, setLoading, showAlert, validateFields,
+  clearAlert, initGoogleButton, initPasswordToggles, redirectIfSignedIn, setLoading, showAlert, showSignInOptions,
+  validateFields,
 } from '../ui.js';
 import { validateEmail } from '../validation.js';
-
-redirectIfSignedIn();
-applyProviderConfig();
-initPasswordToggles();
 
 const form = document.getElementById('login-form');
 const email = document.getElementById('email');
@@ -17,7 +13,10 @@ const password = document.getElementById('password');
 const submit = document.getElementById('submit');
 const alertBox = document.getElementById('alert');
 
-initOAuthButtons(alertBox, [submit]);
+redirectIfSignedIn(alertBox);
+showSignInOptions();
+initGoogleButton([submit]);
+initPasswordToggles();
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

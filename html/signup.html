@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Buat akun NAKESA Anda.">
+  <meta name="description" content="Buat akun NAKESA untuk praktik Anda.">
   <meta name="theme-color" content="#faf9f5">
   <title>Daftar Akun — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -13,44 +15,48 @@
 </head>
 <body>
   <button type="button" class="icon-btn theme-toggle theme-fab" data-theme-toggle></button>
-  <div class="flex min-h-screen flex-col items-center px-4 pb-8 pt-16">
-    <main class="flex w-full max-w-[420px] flex-1 flex-col justify-center gap-6">
-      <a class="flex items-center justify-center gap-2.5 font-serif text-2xl font-semibold text-ink no-underline" href="index.html" aria-label="Beranda NAKESA">
-        <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent text-lg text-white shadow-sm" aria-hidden="true">✚</span>
-        NAKESA
-      </a>
-      <section class="card grid gap-6 p-6 sm:p-8" id="signup-card" aria-labelledby="auth-title">
-        <header class="text-center">
-          <h1 class="text-[1.75rem]" id="auth-title">Buat akun Anda</h1>
-          <p class="mt-1.5 text-muted">Gratis, dan siap dipakai dalam beberapa menit.</p>
-        </header>
-        <div class="grid gap-4">
+  <div class="auth">
+    <!-- Papan praktik: hanya di layar lebar, supaya di HP formulir langsung terlihat. -->
+    <aside class="papan auth-board">
+      <p class="auth-board-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span> NAKESA</p>
+      <div>
+        <p class="auth-board-title">Buka praktik, tanpa buku catatan yang tercecer.</p>
+        <hr class="papan-rule !my-6">
+        <p class="papan-line">Booking pasien, resep dan stok obat, serta buku kas dalam satu tempat.</p>
+        <p class="papan-line mt-2">Pasien memesan sendiri lewat aplikasi Nakesa Patient atau link booking Anda.</p>
+      </div>
+      <p class="papan-sip">Untuk bidan, dokter, perawat, dan tenaga kesehatan lain.</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-box">
+        <a class="auth-brand" href="index.html" aria-label="Beranda NAKESA"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span> NAKESA</a>
+        <section class="grid gap-6" id="signup-card" aria-labelledby="auth-title">
+          <header>
+            <h1 id="auth-title">Buat akun praktik</h1>
+            <p class="mt-1 text-muted">Untuk tenaga kesehatan yang membuka praktik mandiri. Gratis.</p>
+          </header>
           <div id="alert" hidden></div>
-          <div class="grid gap-2.5" data-requires="oauth">
-            <button type="button" class="btn btn-google" data-oauth="google" data-provider="google">
+          <div class="grid gap-4" data-requires="google" hidden>
+            <button type="button" class="btn btn-google btn-big" data-google>
               <span class="btn-spinner" aria-hidden="true"></span>
               <span class="btn-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
-              <span class="btn-label">Lanjut dengan Google</span>
+              <span class="btn-label">Daftar dengan Google</span>
             </button>
-            <button type="button" class="btn btn-apple" data-oauth="apple" data-provider="apple">
-              <span class="btn-spinner" aria-hidden="true"></span>
-              <span class="btn-icon" aria-hidden="true"><svg width="17" height="20" viewBox="0 0 384 512" focusable="false"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg></span>
-              <span class="btn-label">Lanjut dengan Apple</span>
-            </button>
+            <div class="divider" role="separator"><span>atau</span></div>
           </div>
-          <div class="divider" role="separator" data-requires="both"><span>atau</span></div>
-          <form id="signup-form" class="grid gap-4" novalidate data-provider="email">
+          <form id="signup-form" class="grid gap-4" novalidate>
             <div class="field">
               <label for="full-name">Nama lengkap</label>
               <div class="field-control">
-                <input class="input" id="full-name" name="full-name" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" maxlength="120" aria-describedby="full-name-error" required>
+                <input class="input" id="full-name" name="full-name" type="text" autocomplete="name" placeholder="Tanpa gelar, misalnya Siti Aminah" maxlength="120" aria-describedby="full-name-error" required>
               </div>
               <p class="field-error" id="full-name-error" hidden></p>
             </div>
             <div class="field">
               <label for="email">Email</label>
               <div class="field-control">
-                <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="Masukkan email Anda" inputmode="email" aria-describedby="email-error" required>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" inputmode="email" aria-describedby="email-error" required>
               </div>
               <p class="field-error" id="email-error" hidden></p>
             </div>
@@ -73,28 +79,28 @@
             </div>
             <button type="submit" class="btn btn-primary btn-big" id="submit">
               <span class="btn-spinner" aria-hidden="true"></span>
-              <span class="btn-label">Daftar</span>
+              <span class="btn-label">Buat akun</span>
             </button>
           </form>
-        </div>
+          <p class="text-[13.5px] text-muted">Dengan mendaftar, Anda menyetujui <a class="font-semibold" href="../php/privasi.php">kebijakan privasi</a> NAKESA.</p>
+          <p class="text-[15px] text-muted">Sudah punya akun? <a class="font-semibold" href="login.html">Masuk</a></p>
+        </section>
 
-        <p class="text-center text-sm text-muted">Sudah punya akun? <a class="font-semibold" href="login.html">Masuk</a></p>
-      </section>
-      <section class="card grid gap-6 p-6 sm:p-8" id="confirm-card" aria-labelledby="confirm-title" hidden>
-        <header class="text-center">
-          <h1 class="text-[1.75rem]" id="confirm-title">Cek email Anda</h1>
-        </header>
-        <div class="grid gap-4">
-          <div class="alert alert-success" role="status">Kami mengirim link konfirmasi ke <strong id="confirm-email"></strong>. Buka link tersebut untuk mengaktifkan akun Anda.</div>
-          <p class="text-sm text-muted">Belum menerima? Cek folder spam, atau coba lagi beberapa menit lagi.</p>
-          <a class="btn btn-secondary" href="login.html"><span class="btn-label">Kembali ke Masuk</span></a>
-        </div>
-
-      </section>
+        <section class="grid gap-5" id="confirm-card" aria-labelledby="confirm-title" hidden>
+          <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#mail"></use></svg></span>
+          <header>
+            <h1 id="confirm-title">Cek email Anda</h1>
+            <p class="mt-1.5 text-body">Kami mengirim link konfirmasi ke <strong class="text-ink" id="confirm-email"></strong>. Buka link itu di browser ini untuk langsung masuk.</p>
+          </header>
+          <div id="confirm-alert" hidden></div>
+          <button type="button" class="btn btn-ghost btn-big" id="resend">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">Kirim ulang email</span>
+          </button>
+          <p class="text-[15px] text-muted">Belum menerima? Cek juga folder spam. <a class="font-semibold" href="login.html">Kembali ke halaman masuk</a></p>
+        </section>
+      </div>
     </main>
-    <footer class="mt-8 max-w-[420px] text-center text-xs text-muted">
-      <p>Untuk tenaga kesehatan. Data Anda terlindungi dan hanya bisa diakses oleh Anda.</p>
-    </footer>
   </div>
 </body>
 </html>

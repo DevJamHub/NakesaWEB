@@ -1,6 +1,7 @@
 <?php
-// Bentuk setiap "tabel" (file JSON) dan aturan isiannya. Ini pengganti CREATE TABLE + CHECK di database
-// Supabase yang lama: nama kolom dan aturannya sama, jadi JavaScript menerima data dengan bentuk yang sama.
+// Kolom setiap tabel yang boleh diisi dari browser, dan aturan isiannya. Dipakai di mode demo (file JSON) maupun
+// Supabase. Di Supabase aturan yang sama juga dijaga database (supabase/migrations/), jadi nama kolom di sini
+// harus sama dengan di sana.
 //
 // Per kolom: type (text, int, bool, date, time, enum, ref, number), lalu aturan tambahan:
 //   max = panjang teks maksimal, min/max untuk angka, required = wajib diisi, values = pilihan enum,
@@ -13,6 +14,7 @@ const SCHEMA = [
         'columns' => [
             'name' => ['type' => 'text', 'max' => 120, 'required' => true, 'label' => 'Nama praktik'],
             'specialty' => ['type' => 'text', 'max' => 120, 'label' => 'Spesialisasi'],
+            'sip_number' => ['type' => 'text', 'max' => 60, 'label' => 'Nomor SIP'],
             'address' => ['type' => 'text', 'max' => 300, 'label' => 'Alamat'],
             'phone' => ['type' => 'text', 'max' => 30, 'label' => 'Nomor WhatsApp'],
             'is_open' => ['type' => 'bool', 'default' => false],
@@ -56,6 +58,14 @@ const SCHEMA = [
         ],
         'timestamps' => false,
     ],
+    'practice_closures' => [
+        'columns' => [
+            'closed_on' => ['type' => 'date', 'required' => true, 'label' => 'Tanggal libur'],
+            'note' => ['type' => 'text', 'max' => 120, 'label' => 'Keterangan'],
+        ],
+        'timestamps' => false,
+        'unique' => 'closed_on',
+    ],
     'bookings' => [
         'columns' => [
             'patient_name' => ['type' => 'text', 'max' => 120, 'required' => true, 'label' => 'Nama pasien'],
@@ -64,7 +74,8 @@ const SCHEMA = [
             'booking_time' => ['type' => 'time', 'label' => 'Jam'],
             'service' => ['type' => 'text', 'max' => 80, 'label' => 'Layanan'],
             'complaint' => ['type' => 'text', 'max' => 500, 'label' => 'Keluhan'],
-            'status' => ['type' => 'enum', 'values' => ['baru', 'dikonfirmasi', 'selesai', 'batal'], 'default' => 'baru'],
+            'status' => ['type' => 'enum', 'values' => ['baru', 'dikonfirmasi', 'selesai', 'batal', 'ditolak'], 'default' => 'baru'],
+            'status_note' => ['type' => 'text', 'max' => 300, 'label' => 'Alasan'], // alasan ditolak / dibatalkan, terbaca pasien
             'source' => ['type' => 'enum', 'values' => ['online', 'manual'], 'default' => 'manual'],
         ],
         'timestamps' => true,

@@ -32,7 +32,17 @@ set_exception_handler(function (Throwable $error) {
     respond(['message' => 'Terjadi kesalahan di server. Silakan coba lagi.', 'code' => 'server_error'], 500);
 });
 
-$auth = new Auth($userRepo);
+$auth = supabase() ? new SupabaseAuth(supabase()) : new Auth(userRepository());
+
+// Permintaan yang mengubah data hanya diterima dari halaman NAKESA sendiri. Cookie SameSite=Lax sudah menahan
+// form dari situs lain; pemeriksaan ini lapisan kedua (CSRF).
+$origin = parse_url($_SERVER['HTTP_ORIGIN'] ?? '');
+if (method() !== 'GET' && isset($origin['host'])) {
+    $from = $origin['host'] . (isset($origin['port']) ? ":{$origin['port']}" : '');
+    if ($from !== ($_SERVER['HTTP_HOST'] ?? '') && $from !== parse_url(APP_URL, PHP_URL_HOST)) {
+        throw new AppError('Permintaan ditolak karena berasal dari situs lain.', 403);
+    }
+}
 
 /** GET, POST, PATCH, PUT, atau DELETE. */
 function method(): string
@@ -44,7 +54,8 @@ function method(): string
 function account(): Account
 {
     global $auth;
-    return new Account($auth->requireUser());
+    $user = $auth->requireUser();
+    return supabase() ? new SupabaseAccount($user, supabase()) : new Account($user);
 }
 
 /** Parameter ?id=… yang wajib ada untuk PATCH dan DELETE. */

@@ -6,6 +6,8 @@
   <meta name="description" content="Layanan dan harga praktik NAKESA yang dilihat pasien di Nakesa Patient.">
   <meta name="theme-color" content="#faf9f5">
   <title>Layanan &amp; Harga — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -17,15 +19,14 @@
   <nav class="app-nav" id="app-nav" aria-label="Menu utama" hidden></nav>
 
   <main class="app-main" id="app-main" hidden>
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div class="page-head">
       <div>
-        <div class="mb-3 text-5xl leading-none" aria-hidden="true">🩺</div>
-        <h1>Layanan &amp; Harga</h1>
-        <p class="mt-1 max-w-[560px] text-muted" id="summary">
+        <h1>Layanan &amp; harga</h1>
+        <p class="max-w-[560px]" id="summary">
           Layanan yang bisa dipilih pasien saat membuat janji temu di aplikasi Nakesa Patient.
         </p>
       </div>
-      <button type="button" class="btn btn-primary" id="add" hidden>＋ Tambah Layanan</button>
+      <button type="button" class="btn btn-primary" id="add" hidden><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg> Tambah layanan</button>
     </div>
 
     <!-- Is the practice visible in the patient app? -->

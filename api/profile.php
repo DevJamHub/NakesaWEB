@@ -4,7 +4,7 @@
 //   PATCH  body {full_name?, profession?}
 require __DIR__ . '/../app/api.php';
 
-$controller = new AuthController($auth, $userRepo);
+$controller = new AuthController($auth);
 if (method() === 'GET') {
     respond($controller->profile());
 }

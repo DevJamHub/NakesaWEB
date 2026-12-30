@@ -121,13 +121,14 @@ Aturan singkat supaya kode semua anggota tim terlihat seperti ditulis satu orang
 | Tampilan | Class Tailwind dan komponen dari `js/tailwind-setup.js` (`btn`, `card`, `item`, `chip`, `stat`, …). Warna selalu lewat token tema (`text-green`, `bg-raised`, …), bukan kode warna langsung, supaya mode gelap ikut benar. Style inline hanya untuk nilai yang dihitung saat berjalan (misalnya tinggi batang grafik). |
 | Mobile-first | Cek di lebar HP (±390 px) dan di mode gelap sebelum membuka PR. Tombol cukup besar untuk jari. |
 | Logika | Aturan dan perhitungan murni (format, validasi, status, slot jam, total) ditaruh di modul `js/*.js` tanpa DOM, lalu diberi unit test di `tests/<nama>.test.mjs`. |
-| Data | Akses Supabase lewat helper di `js/db.js`; error ditampilkan dengan `appError()` / `toast()` dari `js/shell.js`, bukan pesan teknis. |
+| Data | Halaman memanggil API PHP lewat helper di `js/db.js`, bukan Supabase langsung. Di server, Supabase hanya dihubungi `app/Supabase/SupabaseClient.php`. Error ditampilkan dengan `appError()` / `toast()` dari `js/shell.js`, bukan pesan teknis. Perubahan Model harus jalan di mode Supabase dan mode demo. |
 | Database | Perubahan tabel atau fungsi selalu berupa **file migrasi baru** di `supabase/migrations/` (migrasi lama tidak diubah), lalu dijalankan di Supabase oleh pemilik project. |
 
 ## 8. Keamanan data pasien
 
-- Hanya *publishable key* Supabase yang boleh ada di `js/config.js`, jangan pernah *service-role/secret key*.
-- `.env` dan file rahasia lain tidak boleh di-commit (sudah ada di `.gitignore`).
+- Hanya *publishable key* Supabase yang boleh dipakai, dan letaknya di `.env`. Jangan pernah memakai *service-role/secret key*, di server sekalipun.
+- `.env`, `supabase/*.local.md` (kata sandi akun dummy), dan file rahasia lain tidak boleh di-commit (sudah ada di `.gitignore`).
+- Notifikasi HP bisa terbaca di layar kunci, jadi isinya tidak memuat keluhan, layanan, atau nama pasien.
 - Setiap tabel baru wajib memakai Row Level Security (berbasis `owner_id = auth.uid()` atau peran di `practice_members`), dan perubahan skema ditulis sebagai migrasi baru di `supabase/migrations/`.
 - Fungsi yang bisa dipanggil tanpa login (seperti `get_public_practice`, `get_public_slots`, dan `create_booking`) memakai `security definer` dengan `set search_path = ''`, hanya mengembalikan data yang memang boleh dilihat pasien, dan memvalidasi ulang semua input di database.
 - Data dari pengguna yang dimasukkan ke `innerHTML` wajib lewat `escapeHtml()` (`js/format.js`).
