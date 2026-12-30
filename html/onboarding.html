@@ -6,6 +6,8 @@
   <meta name="description" content="Siapkan praktik Anda di NAKESA.">
   <meta name="theme-color" content="#faf9f5">
   <title>Siapkan Praktik — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -16,9 +18,9 @@
   <div class="app-loader" id="loader" role="status" aria-label="Memuat"><span class="spinner"></span></div>
 
   <main class="onboard" id="app-main" hidden>
-    <div class="mb-5 flex items-center gap-2.5 font-serif text-xl font-semibold text-ink">
-      <span class="grid h-9 w-9 place-items-center rounded-lg bg-accent text-base text-white" aria-hidden="true">✚</span> NAKESA
-    </div>
+    <p class="mb-6 flex items-center gap-2.5 text-lg font-extrabold tracking-[-0.01em] text-ink">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span> NAKESA
+    </p>
     <div class="steps" aria-hidden="true"><span></span><span></span><span></span></div>
 
     <form id="onboard-form" class="card grid gap-5" novalidate>
@@ -68,15 +70,20 @@
           <p class="field-hint">Pasien akan menghubungi nomor ini.</p>
         </div>
         <div class="field">
+          <label for="sip_number">Nomor SIP (boleh menyusul)</label>
+          <input class="input" id="sip_number" name="sip_number" maxlength="60" placeholder="Surat Izin Praktik Anda">
+          <p class="field-hint">Tampil di papan praktik yang dilihat pasien.</p>
+        </div>
+        <div class="field">
           <label for="address">Alamat praktik</label>
           <textarea class="input" id="address" name="address" maxlength="300" rows="2" placeholder="Jl. Melati No. 5, Kel. ..., Kota ..."></textarea>
         </div>
       </section>
 
       <div class="flex items-center justify-between gap-2.5">
-        <button type="button" class="btn btn-ghost" id="back" hidden>← Kembali</button>
+        <button type="button" class="btn btn-ghost" id="back" hidden>Kembali</button>
         <span></span>
-        <button type="submit" class="btn btn-primary" id="next">Lanjut →</button>
+        <button type="submit" class="btn btn-primary" id="next">Lanjut</button>
       </div>
     </form>
   </main>

@@ -2,7 +2,7 @@
 // Jalankan: node --test "tests/**/*.test.mjs"
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { GAMBAR_LANGSUNG, UKURAN_GAMBAR, durasiText, slugify, toKartu } from '../js/layanan-publik.js';
+import { GAMBAR_LANGSUNG, UKURAN_GAMBAR, durasiText, hargaText, perProfesi, slugify, toKartu } from '../js/layanan-publik.js';
 import { createLaravelApi } from '../js/laravel-api.js';
 
 describe('slugify: URL deskriptif (slide 05)', () => {
@@ -76,5 +76,29 @@ describe('listLayananPublik: GET /api/layanan-publik tanpa token', () => {
     assert.equal(calls[0].url, 'http://localhost:8000/api/layanan-publik');
     assert.equal(calls[0].method, 'GET');
     assert.equal(calls[0].headers.Authorization, undefined);
+  });
+});
+
+describe('Daftar harga di server (api/layanan-publik.php)', () => {
+  it('hargaText: satu harga, kisaran, atau tanya ke praktik', () => {
+    assert.equal(hargaText(75000), 'Rp 75.000');
+    assert.equal(hargaText(75000, 75000), 'Rp 75.000');
+    assert.equal(hargaText(75000, 80000), 'Rp 75.000–80.000');
+    assert.equal(hargaText(null, null), 'Tanya ke praktik');
+  });
+
+  it('perProfesi: layanan yang ditawarkan dua profesi muncul di keduanya, terurut nama', () => {
+    const items = [
+      { nama: 'Rawat Luka', profesi: ['Dokter Umum', 'Perawat'], harga: 75000, harga_maks: 80000, durasi_menit: 20 },
+      { nama: 'Cek Tensi', profesi: ['Perawat'], harga: 30000, harga_maks: 30000, durasi_menit: 10 },
+    ];
+    assert.deepEqual(perProfesi(items), [
+      { profesi: 'Perawat', layanan: [
+        { nama: 'Cek Tensi', durasi: '10 menit', harga: 'Rp 30.000' },
+        { nama: 'Rawat Luka', durasi: '20 menit', harga: 'Rp 75.000–80.000' },
+      ] },
+      { profesi: 'Dokter Umum', layanan: [{ nama: 'Rawat Luka', durasi: '20 menit', harga: 'Rp 75.000–80.000' }] },
+    ]);
+    assert.deepEqual(perProfesi([]), []);
   });
 });

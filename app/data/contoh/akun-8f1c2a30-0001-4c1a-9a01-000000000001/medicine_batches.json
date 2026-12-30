@@ -70,5 +70,17 @@
         "received_on": "hari-45",
         "quantity": 60,
         "created_at": "hari-45 11:00"
+    },
+    {
+        "id": "54348156-f637-4468-9d38-5e064363e5d9",
+        "practice_id": "b724d465-85f3-4e44-a856-547819295190",
+        "medicine_id": "fc54bbc1-0044-4e62-85f1-5e9c2865b4bd",
+        "batch_number": "B2391",
+        "expires_on": "hari+75",
+        "supplier_id": "291c9d46-3d33-4432-a375-1cf9764b9b10",
+        "buy_price": 700,
+        "received_on": "hari-120",
+        "quantity": 12,
+        "created_at": "hari-45 11:00"
     }
 ]

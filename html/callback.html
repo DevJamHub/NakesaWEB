@@ -6,6 +6,8 @@
   <meta name="description" content="Menyelesaikan proses masuk ke NAKESA.">
   <meta name="theme-color" content="#faf9f5">
   <title>Sedang masuk — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -14,26 +16,32 @@
 <body>
   <button type="button" class="icon-btn theme-toggle theme-fab" data-theme-toggle></button>
   <div class="page-loader" id="loader" role="status" aria-label="Memuat"><span class="spinner"></span></div>
-  <div class="flex min-h-screen flex-col items-center px-4 pb-8 pt-16" id="content" hidden>
-    <main class="flex w-full max-w-[420px] flex-1 flex-col justify-center gap-6">
-      <a class="flex items-center justify-center gap-2.5 font-serif text-2xl font-semibold text-ink no-underline" href="index.html" aria-label="Beranda NAKESA">
-        <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent text-lg text-white shadow-sm" aria-hidden="true">✚</span>
-        NAKESA
-      </a>
-      <section class="card grid gap-6 p-6 sm:p-8" aria-labelledby="auth-title">
-        <header class="text-center">
-          <h1 class="text-[1.75rem]" id="auth-title">Gagal masuk</h1>
-        </header>
-        <div class="grid gap-4">
-          <div class="alert alert-error" role="alert" id="callback-error">Proses masuk tidak berhasil. Silakan coba lagi.</div>
-          <a class="btn btn-primary" href="login.html"><span class="btn-label">Kembali ke Masuk</span></a>
-        </div>
+  <div class="auth" id="content" hidden>
+    <!-- Papan praktik: hanya di layar lebar, supaya di HP formulir langsung terlihat. -->
+    <aside class="papan auth-board">
+      <p class="auth-board-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span> NAKESA</p>
+      <div>
+        <p class="auth-board-title">Praktik mandiri Anda, tercatat rapi.</p>
+        <hr class="papan-rule !my-6">
+        <p class="papan-line">Booking pasien, resep dan stok obat, serta buku kas dalam satu tempat.</p>
+        <p class="papan-line mt-2">Pasien memesan sendiri lewat aplikasi Nakesa Patient atau link booking Anda.</p>
+      </div>
+      <p class="papan-sip">Untuk bidan, dokter, perawat, dan tenaga kesehatan lain.</p>
+    </aside>
 
-      </section>
+    <main class="auth-main">
+      <div class="auth-box">
+        <a class="auth-brand" href="index.html" aria-label="Beranda NAKESA"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span> NAKESA</a>
+        <section class="grid gap-5" aria-labelledby="auth-title">
+          <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#triangle-alert"></use></svg></span>
+          <header>
+            <h1 id="auth-title">Belum berhasil masuk</h1>
+            <p class="mt-1.5 text-body" role="alert" id="callback-error">Proses masuk tidak selesai. Silakan coba lagi.</p>
+          </header>
+          <a class="btn btn-primary btn-big" href="login.html"><span class="btn-label">Ke halaman masuk</span></a>
+        </section>
+      </div>
     </main>
-    <footer class="mt-8 max-w-[420px] text-center text-xs text-muted">
-      <p>Untuk tenaga kesehatan. Data Anda terlindungi dan hanya bisa diakses oleh Anda.</p>
-    </footer>
   </div>
 </body>
 </html>

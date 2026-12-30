@@ -23,6 +23,7 @@ Perbarui tabel ini setiap kali satu week selesai di-push.
 | 12 | File Storage & File Upload | [`week12.html`](week12.html) (buka di browser) | ✅ Selesai |
 | 13 | CORS & API Integration (CORS, Fetch, JWT, FormData dari frontend) | [`week13.html`](week13.html) (buka di browser) | ✅ Selesai |
 | 14 | SEO & Frontend Optimization (metadata, semantic HTML, URL, gambar, sitemap/robots, performa) | [`week14.html`](week14.html) (buka di browser) | ✅ Selesai |
+| 15 | Deployment | belum ada | ⏭️ Berikutnya. Persiapannya sudah dicatat di [Pengembangan akhir](Weekly%20Task.md#pengembangan-akhir--integrasi-supabase--persiapan-deployment) |
 
 ## Aturan
 

@@ -8,7 +8,7 @@ class PrescriptionController
 
     public function __construct(Account $account)
     {
-        $this->book = new PrescriptionBook($account);
+        $this->book = $account->prescriptionBook();
     }
 
     /** 200 resep terbaru, masing-masing dengan obatnya. */

@@ -2,7 +2,7 @@
 // Resep → PrescriptionController.
 //   GET                         → 200 resep terbaru, masing-masing dengan prescription_items + medicines {generic_name, unit}
 //   POST                        → draf resep baru {patient_name, patient_id, booking_id, notes}
-//   POST ?action=complete&id=…  → selesaikan resep: stok obat berkurang (pengganti complete_prescription)
+//   POST ?action=complete&id=…  → selesaikan resep: stok obat berkurang (di Supabase: complete_prescription)
 //   PATCH ?id= / DELETE ?id=    → hanya untuk draf
 require __DIR__ . '/../app/api.php';
 

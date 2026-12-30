@@ -1,12 +1,15 @@
-// Booking: confirm / cancel / finish online bookings, add manual bookings.
+// Booking: confirm / reject / cancel / finish bookings, add manual bookings. Bookings made in the Nakesa
+// Patient app notify the patient automatically whenever their status changes (database trigger).
 // Finishing a booking can record the payment and save the patient in one step.
+import { openMessage, openReschedule } from '../booking-dialogs.js';
 import { api, insertRow, updateRow } from '../db.js';
 import {
   bindRupiahInput, escapeHtml, formatDate, friendlyDate, parseRupiah, shortTime, todayISO, waLink, waNumber,
 } from '../format.js';
+import { icon } from '../icons.js';
 import { BOOKING_STATUS } from '../practice-utils.js';
 import {
-  appError, closeDialog, confirmDialog, fillForm, formValues, refreshNavBadges, startPage, toast, whileSaving,
+  appError, closeDialog, fillForm, formValues, openPopup, refreshNavBadges, startPage, toast, whileSaving,
 } from '../shell.js';
 
 const { practice, profession } = await startPage('bookings');
@@ -73,54 +76,69 @@ function render() {
   renderChips();
   const shown = statusFilter === 'all' ? bookings : bookings.filter((b) => b.status === statusFilter);
   if (!shown.length) {
-    list.innerHTML = `<div class="card empty-state"><p class="empty-icon" aria-hidden="true">📅</p>
+    list.innerHTML = `<div class="card empty-state"><p class="empty-icon">${icon('calendar-days')}</p>
       <p class="muted">${tab === 'upcoming'
-        ? 'Belum ada booking. Bagikan link booking di Beranda supaya pasien bisa daftar online.'
+        ? 'Belum ada booking. Bagikan link booking supaya pasien bisa daftar sendiri.'
         : 'Belum ada riwayat booking.'}</p></div>`;
     return;
   }
-  let lastDate = null;
-  list.innerHTML = shown.map((b) => {
-    const heading = b.booking_date !== lastDate
-      ? `<p class="group-label">${friendlyDate(b.booking_date)}${b.booking_date === today ? '' : ` · ${formatDate(b.booking_date, { day: 'numeric', month: 'short' })}`}</p>`
-      : '';
-    lastDate = b.booking_date;
-    return heading + card(b);
+  // Satu panel per tanggal, seperti halaman buku register.
+  const dates = [...new Set(shown.map((b) => b.booking_date))];
+  list.innerHTML = dates.map((date) => {
+    const label = friendlyDate(date);
+    const full = formatDate(date);
+    return `
+      <h2 class="group-label">${label}${label === full ? '' : ` <small>${full}</small>`}</h2>
+      <div class="list">${shown.filter((b) => b.booking_date === date).map(card).join('')}</div>`;
   }).join('');
+}
+
+function sourceLabel(b) {
+  if (b.patient_user_id) return 'Dari aplikasi Nakesa Patient';
+  return b.source === 'online' ? 'Dari link booking' : 'Dicatat manual';
 }
 
 function card(b) {
   const status = BOOKING_STATUS[b.status];
   const when = `${friendlyDate(b.booking_date)}${b.booking_time ? `, jam ${shortTime(b.booking_time)}` : ''}`;
-  const confirmText = `Halo ${b.patient_name}, booking Anda di ${practice.name} untuk ${when} sudah kami konfirmasi. Sampai jumpa! 🙏`;
+  const confirmText = `Halo ${b.patient_name}, booking Anda di ${practice.name} untuk ${when} sudah kami konfirmasi. Sampai jumpa!`;
+  const chat = (label, text) => `<a class="btn btn-wa btn-small" href="${waLink(b.patient_phone, text)}" target="_blank" rel="noopener"
+      aria-label="${label} ${escapeHtml(b.patient_name)} lewat WhatsApp">${icon('message-circle')} ${label}</a>`;
+  // Setiap baris: satu tombol utama, satu cara mengabari, sisanya di menu "Pilihan lain".
+  const more = `<button type="button" class="btn btn-ghost btn-small" data-action="more" data-id="${b.id}"
+      aria-label="Pilihan lain untuk ${escapeHtml(b.patient_name)}" aria-haspopup="dialog">${icon('ellipsis')}</button>`;
+  const contact = b.patient_user_id
+    ? `<button type="button" class="btn btn-ghost btn-small" data-action="push" data-id="${b.id}">${icon('bell')} Kabari</button>`
+    : chat('Kabari', confirmText);
   let actions = '';
   if (b.status === 'baru') {
-    actions = `
-      <button type="button" class="btn btn-success btn-small" data-action="confirm" data-id="${b.id}">✓ Konfirmasi</button>
-      <button type="button" class="btn btn-danger-ghost btn-small" data-action="cancel" data-id="${b.id}">Tolak</button>`;
+    actions = `${more}
+      <button type="button" class="btn btn-danger-ghost btn-small" data-action="refuse" data-id="${b.id}">Tolak</button>
+      <button type="button" class="btn btn-primary btn-small" data-action="confirm" data-id="${b.id}">Konfirmasi</button>`;
   } else if (b.status === 'dikonfirmasi') {
-    actions = `
-      <a class="btn btn-wa btn-small" href="${waLink(b.patient_phone, confirmText)}" target="_blank" rel="noopener">💬 Kabari via WA</a>
-      <button type="button" class="btn btn-primary btn-small" data-action="done" data-id="${b.id}">Selesai dilayani</button>
-      <button type="button" class="btn btn-danger-ghost btn-small" data-action="cancel" data-id="${b.id}">Batal</button>`;
+    // "Selesai" baru muncul di hari kunjungannya.
+    actions = `${more}${contact}
+      ${b.booking_date <= today ? `<button type="button" class="btn btn-primary btn-small" data-action="done" data-id="${b.id}">Selesai</button>` : ''}`;
   } else {
-    actions = `<a class="btn btn-ghost btn-small" href="${waLink(b.patient_phone)}" target="_blank" rel="noopener">💬 WA</a>`;
+    actions = chat('Chat', '');
   }
   return `
-    <div class="item mb-2.5">
-      <div class="item-main">
-        <div>
-          <div class="item-title">${escapeHtml(b.patient_name)}</div>
-          ${b.patient_user_id ? '<span class="badge badge-purple my-1">📱 Dari aplikasi Nakesa Patient</span>' : ''}
-          <div class="item-sub">${b.booking_time ? `🕒 ${shortTime(b.booking_time)}${b.end_time ? `–${shortTime(b.end_time)}` : ''} · ` : ''}${escapeHtml(b.service ?? 'Layanan')}
-            ${b.source === 'online' && !b.patient_user_id ? ' · 🌐 online' : ''}</div>
-          <div class="item-sub">📱 ${escapeHtml(b.patient_phone)}</div>
-          ${b.complaint ? `<div class="item-sub">📝 ${escapeHtml(b.complaint)}</div>` : ''}
+    <article class="item bk-item">
+      <p class="bk-time">${b.booking_time ? `<strong>${shortTime(b.booking_time)}</strong>${b.end_time ? `<span>${shortTime(b.end_time)}</span>` : ''}` : '<strong>Antre</strong>'}</p>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h3 class="item-title">${escapeHtml(b.patient_name)}</h3>
+          <span class="badge badge-${status.tone}">${status.label}</span>
         </div>
-        <span class="badge badge-${status.tone}">${status.label}</span>
+        <p class="text-[15px] text-body">${escapeHtml(b.service ?? 'Layanan belum dipilih')}</p>
+        <p class="item-sub">${escapeHtml(b.patient_phone)}</p>
+        <p class="item-sub">${sourceLabel(b)}${b.booked_by ? `, dibuat oleh ${escapeHtml(b.booked_by)}` : ''}</p>
+        ${b.complaint ? `<p class="bk-note">“${escapeHtml(b.complaint)}”</p>` : ''}
+        ${b.status === 'batal' && b.cancelled_by === 'pasien' ? '<p class="item-sub">Dibatalkan oleh pasien</p>' : ''}
+        ${b.status_note ? `<p class="item-sub">Alasan: ${escapeHtml(b.status_note)}</p>` : ''}
       </div>
       <div class="item-actions">${actions}</div>
-    </div>`;
+    </article>`;
 }
 
 /* ---------- Actions ---------- */
@@ -128,22 +146,15 @@ list.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const booking = bookings.find((b) => b.id === button.dataset.id);
-
   if (button.dataset.action === 'done') return openDone(booking);
-  if (button.dataset.action === 'cancel') {
-    const ok = await confirmDialog({
-      icon: '🗓️', title: `Batalkan booking ${booking.patient_name}?`,
-      message: booking.status === 'baru' ? 'Booking ini akan ditolak.' : 'Jangan lupa kabari pasien lewat WhatsApp.',
-      confirmLabel: 'Ya, batalkan',
-    });
-    if (!ok) return;
-  }
+  if (button.dataset.action === 'refuse') return openRefuse(booking);
+  if (button.dataset.action === 'push') return openMessage(booking);
+  if (button.dataset.action === 'more') return openMore(booking);
 
-  const status = button.dataset.action === 'confirm' ? 'dikonfirmasi' : 'batal';
   button.disabled = true;
   try {
-    await updateRow('bookings', booking.id, { status });
-    toast(status === 'dikonfirmasi' ? 'Dikonfirmasi. Tekan “Kabari via WA” untuk memberi tahu pasien.' : 'Booking dibatalkan');
+    await updateRow('bookings', booking.id, { status: 'dikonfirmasi' });
+    toast(booking.patient_user_id ? 'Dikonfirmasi. Pasien diberi tahu lewat aplikasinya.' : 'Dikonfirmasi. Tekan “Kabari” untuk memberi tahu pasien.');
     refreshNavBadges();
     await load();
   } catch (error) {
@@ -151,6 +162,72 @@ list.addEventListener('click', async (event) => {
     toast(appError(error), 'error');
   }
 });
+
+/* ---------- Pilihan lain untuk satu booking ---------- */
+function openMore(booking) {
+  const row = (action, name, title, hint) => `
+    <button type="button" class="menu-row" data-choice="${action}">${icon(name)}
+      <span><strong>${title}</strong><small>${hint}</small></span></button>`;
+  const popup = openPopup({
+    title: booking.patient_name,
+    body: `<div class="grid gap-1">
+      ${row('move', 'calendar-days', 'Ubah jadwal', booking.status === 'baru' ? 'Terima di tanggal atau jam lain' : 'Pindah ke tanggal atau jam lain')}
+      ${booking.patient_user_id ? row('push', 'bell', 'Kirim notifikasi', 'Pesan singkat ke HP pasien') : ''}
+      <a class="menu-row" href="${waLink(booking.patient_phone, '')}" target="_blank" rel="noopener">${icon('message-circle')}
+        <span><strong>Chat WhatsApp</strong><small>${escapeHtml(booking.patient_phone)}</small></span></a>
+      <a class="menu-row" href="tel:${escapeHtml(booking.patient_phone.replace(/[^\d+]/g, ''))}">${icon('phone')}
+        <span><strong>Telepon</strong><small>${escapeHtml(booking.patient_phone)}</small></span></a>
+      ${booking.status === 'dikonfirmasi' ? row('refuse', 'calendar-off', 'Batalkan janji', 'Beri alasan supaya pasien tahu') : ''}
+    </div>`,
+  });
+  popup.querySelectorAll('[data-choice]').forEach((button) => button.addEventListener('click', () => {
+    const { choice } = button.dataset;
+    if (choice === 'move') openReschedule(booking, practice, () => { refreshNavBadges(); load(); });
+    if (choice === 'push') openMessage(booking);
+    if (choice === 'refuse') openRefuse(booking);
+  }));
+}
+
+/* ---------- Tolak / batalkan, dengan alasan ---------- */
+const REASONS = ['Jam itu sudah terisi. Silakan pilih jam lain.', 'Praktik tutup pada hari itu.', 'Layanan ini belum tersedia.'];
+
+function openRefuse(booking) {
+  const rejecting = booking.status === 'baru';
+  const viaApp = Boolean(booking.patient_user_id);
+  const popup = openPopup({
+    title: rejecting ? `Tolak booking ${booking.patient_name}?` : `Batalkan janji ${booking.patient_name}?`,
+    body: `
+      <p class="text-muted">${viaApp
+        ? 'Pasien langsung menerima notifikasi di aplikasinya, lengkap dengan alasan di bawah.'
+        : 'Setelah ini, kabari pasien lewat WhatsApp.'}</p>
+      <div class="field">
+        <label for="refuse-note">Alasan${viaApp ? ' untuk pasien' : ''}</label>
+        <textarea class="input" id="refuse-note" maxlength="300" rows="3" placeholder="Boleh dikosongkan"></textarea>
+      </div>
+      <div class="choices" id="refuse-reasons">
+        ${REASONS.map((r) => `<button type="button" class="chip !shrink !whitespace-normal text-left" data-reason="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join('')}
+      </div>`,
+    footer: `<button type="button" class="btn btn-danger" id="refuse-save">${rejecting ? 'Tolak booking' : 'Batalkan janji'}</button>`,
+  });
+  const note = popup.querySelector('#refuse-note');
+  popup.querySelector('#refuse-reasons').addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-reason]');
+    if (chip) note.value = chip.dataset.reason;
+  });
+  popup.querySelector('#refuse-save').addEventListener('click', async (event) => {
+    try {
+      await whileSaving(event.currentTarget, () => updateRow('bookings', booking.id, {
+        status: rejecting ? 'ditolak' : 'batal', status_note: note.value.trim() || null,
+      }));
+      closeDialog(popup);
+      toast(`${rejecting ? 'Booking ditolak' : 'Janji dibatalkan'}${viaApp ? '. Pasien sudah diberi tahu.' : ''}`);
+      refreshNavBadges();
+      await load();
+    } catch (error) {
+      toast(appError(error), 'error');
+    }
+  });
+}
 
 /* ---------- Finish: payment + save patient ---------- */
 const doneDialog = document.getElementById('done-dialog');
@@ -165,7 +242,10 @@ function openDone(booking) {
   doneForm.reset();
   doneError.hidden = true;
   document.getElementById('done-desc').textContent =
-    `${booking.patient_name} · ${booking.service ?? 'Layanan'}`;
+    `${booking.patient_name}, ${booking.service ?? 'layanan belum dipilih'}`;
+  // Harga dari menu "Layanan & harga" diisikan dulu; tetap bisa diubah atau dikosongkan.
+  const price = ownServices.find((s) => s.name === booking.service)?.price;
+  doneForm.amount.value = price ? price.toLocaleString('id-ID') : '';
   doneForm.save_patient.checked = !known;
   doneForm.save_patient.disabled = Boolean(known);
   document.getElementById('save-patient-hint').textContent = known
@@ -212,7 +292,10 @@ const bookingDialog = document.getElementById('booking-dialog');
 const bookingForm = document.getElementById('booking-form');
 const bookingError = document.getElementById('booking-error');
 
-document.getElementById('service-choices').innerHTML = profession.services.map((s) => `
+// Layanan milik praktik (menu "Layanan & harga"); kalau belum ada, layanan standar profesinya.
+const ownServices = await api('practice_services.php').catch(() => []);
+const services = ownServices.length ? ownServices.filter((s) => s.is_active).map((s) => s.name) : profession.services;
+document.getElementById('service-choices').innerHTML = services.map((s) => `
   <label class="choice"><input type="radio" name="service" value="${escapeHtml(s)}"><span>${escapeHtml(s)}</span></label>`).join('');
 
 // Picking a known patient fills in the phone number.
@@ -255,3 +338,5 @@ bookingForm.addEventListener('submit', async (event) => {
     bookingError.hidden = false;
   }
 });
+
+document.addEventListener('nakesa:new-booking', load); // booking baru masuk selagi halaman terbuka (js/shell.js)

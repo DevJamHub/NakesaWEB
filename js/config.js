@@ -1,16 +1,7 @@
 // NAKESA — frontend configuration.
 // Data and sign-in are handled by the PHP server in the api/ folder (see js/api.js).
 
-// Turn each sign-in method on/off independently.
-// Google / Apple need an outside sign-in service, which is not part of the course yet.
-export const AUTH_PROVIDERS = {
-  google: false,
-  apple: false,
-  email: true,
-};
-
-// "Lupa kata sandi" sends an email, which needs an outside email service: hidden for now.
-export const PASSWORD_RESET = false;
+// Cara masuk yang tersedia (Google, reset kata sandi) ditentukan server: lihat "options" di api/auth.php.
 
 export const MIN_PASSWORD_LENGTH = 8;
 

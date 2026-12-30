@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Daftar atau masuk ke NAKESA, aplikasi pengelola praktik untuk tenaga kesehatan.">
   <meta name="theme-color" content="#faf9f5">
-  <title>NAKESA — Mulai</title>
+  <title>Mulai — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -13,41 +15,44 @@
 </head>
 <body>
   <button type="button" class="icon-btn theme-toggle theme-fab" data-theme-toggle></button>
-  <div class="flex min-h-screen flex-col items-center px-4 pb-8 pt-16">
-    <main class="flex w-full max-w-[420px] flex-1 flex-col justify-center gap-6">
-      <section class="card grid gap-7 p-6 text-center sm:p-8" aria-labelledby="welcome-title">
-        <header class="grid justify-items-center gap-3">
-          <span class="grid h-16 w-16 place-items-center rounded-2xl bg-accent text-3xl text-white shadow-pop" aria-hidden="true">✚</span>
-          <h1 class="text-[2.4rem]" id="welcome-title">NAKESA</h1>
-          <p class="font-serif text-xl text-ink">Kelola praktik Anda dengan mudah<span class="text-accent">.</span></p>
-          <p class="text-[15px] text-muted">Data pasien, booking, stok obat, keuangan, dan jadwal praktik — rapi dalam satu tempat untuk bidan, dokter, perawat, dan tenaga kesehatan lainnya.</p>
-        </header>
-        <div class="grid gap-4 text-left">
+  <div class="auth">
+    <!-- Papan praktik: hanya di layar lebar, supaya di HP formulir langsung terlihat. -->
+    <aside class="papan auth-board">
+      <p class="auth-board-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span> NAKESA</p>
+      <div>
+        <p class="auth-board-title">Praktik mandiri Anda, tercatat rapi.</p>
+        <hr class="papan-rule !my-6">
+        <p class="papan-line">Booking pasien, resep dan stok obat, serta buku kas dalam satu tempat.</p>
+        <p class="papan-line mt-2">Pasien memesan sendiri lewat aplikasi Nakesa Patient atau link booking Anda.</p>
+      </div>
+      <p class="papan-sip">Untuk bidan, dokter, perawat, dan tenaga kesehatan lain.</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-box">
+        <a class="auth-brand" href="index.html" aria-label="Beranda NAKESA"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg></span> NAKESA</a>
+        <section class="grid gap-6" aria-labelledby="welcome-title">
+          <header>
+            <h1 id="welcome-title">Mulai pakai NAKESA</h1>
+            <p class="mt-1 text-muted">Atur praktik, terima booking, dan catat keuangan. Siap dalam beberapa menit.</p>
+          </header>
           <div id="alert" hidden></div>
-          <div class="grid gap-2.5" data-requires="oauth">
-            <button type="button" class="btn btn-google" data-oauth="google" data-provider="google">
+          <div class="grid gap-4" data-requires="google" hidden>
+            <button type="button" class="btn btn-google btn-big" data-google>
               <span class="btn-spinner" aria-hidden="true"></span>
               <span class="btn-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
               <span class="btn-label">Lanjut dengan Google</span>
             </button>
-            <button type="button" class="btn btn-apple" data-oauth="apple" data-provider="apple">
-              <span class="btn-spinner" aria-hidden="true"></span>
-              <span class="btn-icon" aria-hidden="true"><svg width="17" height="20" viewBox="0 0 384 512" focusable="false"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg></span>
-              <span class="btn-label">Lanjut dengan Apple</span>
-            </button>
+            <div class="divider" role="separator"><span>atau</span></div>
           </div>
-          <div class="divider" role="separator" data-requires="both"><span>atau</span></div>
-          <a class="btn btn-secondary" href="signup.html" data-provider="email">
-            <span class="btn-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-            <span class="btn-label">Daftar dengan Email</span>
-          </a>
-        </div>
-        <p class="text-sm text-muted">Sudah punya akun? <a class="font-semibold" href="login.html">Masuk</a></p>
-      </section>
+          <div class="grid gap-3">
+            <a class="btn btn-primary btn-big" href="signup.html"><span class="btn-label">Daftar dengan email</span></a>
+            <a class="btn btn-ghost btn-big" href="login.html"><span class="btn-label">Saya sudah punya akun</span></a>
+          </div>
+          <p class="auth-note">Anda pasien? Cari praktik dan buat janji lewat aplikasi Nakesa Patient di HP.</p>
+        </section>
+      </div>
     </main>
-    <footer class="mt-8 max-w-[420px] text-center text-xs text-muted">
-      <p>Untuk tenaga kesehatan. Data Anda terlindungi dan hanya bisa diakses oleh Anda.</p>
-    </footer>
   </div>
 </body>
 </html>

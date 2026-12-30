@@ -10,13 +10,15 @@ class Practice
     private string $name;
     private string $practitioner;   // nama nakes tanpa gelar
     private ?string $specialty;
+    private ?string $sipNumber;     // nomor Surat Izin Praktik, tampil di papan praktik
     private ?string $address;
     private ?string $phone;
     private bool $isOpen;
     private bool $bookingEnabled;
     private Profession $profession; // object di dalam object
     private Schedule $schedule;
-    private array $services;        // layanan milik praktik dari menu "Layanan & Harga" (boleh kosong)
+    private array $services;        // layanan milik praktik dari menu "Layanan & harga" (boleh kosong)
+    private array $closures;        // tanggal libur mulai hari ini: [['date' => '2027-01-01', 'note' => 'Tahun baru'], …]
 
     /**
      * $data: bentuknya sama dengan jawaban PublicPractice::find() (dan $samplePractice di data.php).
@@ -28,6 +30,7 @@ class Practice
         $this->name = $data['name'];
         $this->practitioner = $data['practitioner'] ?? '';
         $this->specialty = $data['specialty'];
+        $this->sipNumber = $data['sip_number'] ?? null;
         $this->address = $data['address'];
         $this->phone = $data['phone'];
         $this->isOpen = $data['is_open'];
@@ -35,6 +38,7 @@ class Practice
         $this->profession = Profession::find($data['profession']);
         $this->schedule = new Schedule($data['hours']);
         $this->services = $data['services'] ?? [];
+        $this->closures = $data['closures'] ?? [];
     }
 
     public function getName(): string
@@ -54,10 +58,34 @@ class Practice
         return $this->specialty ? "{$this->profession->getLabel()} $this->specialty" : $this->profession->getLabel();
     }
 
-    /** "Bidan Siti Aminah · Bidan" (nama nakes bisa saja kosong). */
+    /** "Bidan Siti Aminah" atau "dr. Dewi Lestari, Dokter Spesialis Anak" (nama nakes bisa saja kosong). */
     public function getSubtitle(): string
     {
-        return implode(' · ', array_filter([$this->getPractitioner(), $this->getProfessionLabel()]));
+        $practitioner = $this->getPractitioner();
+        $profession = $this->getProfessionLabel();
+        // "Bidan Siti Aminah" sudah menyebut profesinya, jadi tidak perlu ditulis dua kali.
+        return $practitioner !== '' && str_starts_with($practitioner, $profession)
+            ? $practitioner
+            : implode(', ', array_filter([$practitioner, $profession]));
+    }
+
+    public function getSipNumber(): ?string
+    {
+        return $this->sipNumber;
+    }
+
+    /** Tanggal libur yang akan datang, siap ditampilkan: ["1 Januari (Tahun baru)", …] */
+    public function getClosureLabels(): array
+    {
+        return array_map(function ($closure) {
+            [, $month, $day] = explode('-', $closure['date']);
+            return (int) $day . ' ' . MONTHS[(int) $month - 1] . ($closure['note'] ? " ({$closure['note']})" : '');
+        }, $this->closures);
+    }
+
+    public function isClosedOn(string $isoDate): bool
+    {
+        return in_array($isoDate, array_column($this->closures, 'date'), true);
     }
 
     public function getAddress(): ?string
@@ -77,18 +105,19 @@ class Practice
 
     /**
      * Layanan yang bisa dipilih pasien (seperti getPrograms() di slide): milik praktik dari menu
-     * "Layanan & Harga" (sama dengan halaman booking), atau layanan standar profesi kalau belum ada.
-     * Setiap layanan: ['name' => …, 'detail' => "Rp 150.000 · 30 menit"] (detail kosong untuk layanan standar).
+     * "Layanan & harga" (sama dengan halaman booking), atau layanan standar profesi kalau belum ada.
+     * Setiap layanan: ['name' => …, 'price' => "Rp 150.000", 'duration' => "30 menit"] (kosong untuk layanan standar).
      */
     public function getServices(): array
     {
         if (count($this->services) > 0) {
             return array_map(fn ($s) => [
                 'name' => $s['name'],
-                'detail' => ($s['price'] === null ? 'Tanya harga ke praktik' : rupiah((int) $s['price'])) . " · {$s['duration_minutes']} menit",
+                'price' => $s['price'] === null ? 'Tanya harga' : rupiah((int) $s['price']),
+                'duration' => "{$s['duration_minutes']} menit",
             ], $this->services);
         }
-        return array_map(fn ($name) => ['name' => $name, 'detail' => ''], $this->profession->getServices());
+        return array_map(fn ($name) => ['name' => $name, 'price' => '', 'duration' => ''], $this->profession->getServices());
     }
 
     public function isOpen(): bool
@@ -125,12 +154,12 @@ class Practice
     /** Judul untuk tab browser dan pratinjau link saat dibagikan di WhatsApp. */
     public function getPageTitle(): string
     {
-        return "$this->name · Jadwal & Layanan";
+        return "$this->name: jadwal dan layanan";
     }
 
     public function getPageDescription(): string
     {
-        return implode(' · ', array_filter([$this->getSubtitle(), $this->address]))
+        return implode(', ', array_filter([$this->getSubtitle(), $this->address]))
             . '. Lihat jadwal praktik dan buat janji periksa online.';
     }
 }

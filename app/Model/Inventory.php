@@ -1,13 +1,13 @@
 <?php
-// CLASS Inventory: stok obat sebuah praktik. Dulu dikerjakan oleh database (view medicine_inventory
-// dan fungsi receive_stock, record_stock_out, correct_stock, add_example_medicines); sekarang oleh PHP.
+// CLASS Inventory: stok obat sebuah praktik. Di mode demo (file JSON) stok dihitung oleh PHP di class ini;
+// di Supabase dihitung oleh database (lihat class turunannya, SupabaseInventory) dengan aturan yang sama.
 //
 // Stok disimpan per batch (nomor batch + tanggal kedaluwarsa). Setiap perubahan stok dicatat di
 // stock_movements dan tidak pernah dihapus; kesalahan diperbaiki dengan baris "koreksi".
 
 class Inventory
 {
-    private Account $account;
+    protected Account $account;
 
     public function __construct(Account $account)
     {
@@ -352,7 +352,7 @@ class Inventory
         $this->account->table('medicines')->delete($id);
     }
 
-    private function note(mixed $note): ?string
+    protected function note(mixed $note): ?string
     {
         $note = trim((string) $note);
         if (mb_strlen($note) > 300) {
@@ -361,7 +361,7 @@ class Inventory
         return $note === '' ? null : $note;
     }
 
-    private function optionalDate(mixed $value): ?string
+    protected function optionalDate(mixed $value): ?string
     {
         if ($value === null || $value === '') {
             return null;

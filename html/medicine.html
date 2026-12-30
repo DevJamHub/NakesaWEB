@@ -6,6 +6,8 @@
   <meta name="description" content="Detail obat: batch, stok, riwayat transaksi, dan penggunaan.">
   <meta name="theme-color" content="#faf9f5">
   <title>Detail Obat — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -17,7 +19,7 @@
   <nav class="app-nav" id="app-nav" aria-label="Menu utama" hidden></nav>
 
   <main class="app-main" id="app-main" hidden>
-    <a href="medicines.html" class="text-sm font-semibold no-underline hover:underline">← Database Obat</a>
+    <a href="medicines.html" class="inline-flex items-center gap-1 text-sm font-semibold no-underline hover:underline"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#chevron-left"></use></svg> Semua obat</a>
 
     <div class="mb-6 mt-3 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
@@ -26,21 +28,21 @@
         <div class="mt-2.5 flex flex-wrap gap-1.5" id="tags"></div>
       </div>
       <div class="flex flex-wrap gap-2" id="actions" hidden>
-        <button type="button" class="btn btn-success" id="stock-in">📥 Stok masuk</button>
-        <button type="button" class="btn btn-ghost" id="edit">✏️ Edit</button>
+        <button type="button" class="btn btn-primary" id="stock-in"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#package-plus"></use></svg> Stok masuk</button>
+        <button type="button" class="btn btn-ghost" id="edit"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#pencil"></use></svg> Ubah</button>
         <button type="button" class="btn btn-ghost" id="toggle"></button>
-        <button type="button" class="btn btn-danger-ghost" id="delete" hidden>🗑️ Hapus</button>
+        <button type="button" class="btn btn-danger-ghost" id="delete" hidden><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#trash-2"></use></svg> Hapus</button>
       </div>
     </div>
 
     <div class="stats">
-      <div class="stat"><span class="stat-icon" aria-hidden="true">📦</span><span class="stat-label">Stok bisa dipakai</span>
+      <div class="stat"><span class="stat-label">Stok bisa dipakai</span>
         <span class="stat-value" id="stat-stock">–</span><span class="text-sm" id="stat-stock-note"></span></div>
-      <div class="stat"><span class="stat-icon" aria-hidden="true">🏷️</span><span class="stat-label">Batch berisi stok</span>
+      <div class="stat"><span class="stat-label">Batch berisi stok</span>
         <span class="stat-value" id="stat-batches">–</span><span class="text-sm text-muted" id="stat-batches-note"></span></div>
-      <div class="stat"><span class="stat-icon" aria-hidden="true">⏳</span><span class="stat-label">Kedaluwarsa terdekat</span>
+      <div class="stat"><span class="stat-label">Kedaluwarsa terdekat</span>
         <span class="stat-value !text-[1.25rem]" id="stat-expiry">–</span><span class="text-sm" id="stat-expiry-note"></span></div>
-      <div class="stat"><span class="stat-icon" aria-hidden="true">📝</span><span class="stat-label">Terpakai 30 hari</span>
+      <div class="stat"><span class="stat-label">Terpakai 30 hari</span>
         <span class="stat-value" id="stat-used">–</span><span class="text-sm text-muted">resep + stok keluar</span></div>
     </div>
 

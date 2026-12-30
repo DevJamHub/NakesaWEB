@@ -25,13 +25,20 @@ Aturan lengkap untuk manusia: [`Weekly Task/README.md`](Weekly%20Task/README.md)
    Lalu berikan ringkasan dan **saran perintah commit untuk diketik pengguna**: `git switch -c …`, `git add …`, `git commit -m "feat(week-N): …"`, `git push -u origin HEAD`, `gh pr create --base main --fill`.
    Jangan mulai week berikutnya sampai pengguna memastikan week ini sudah di-push.
 
+## Supabase
+
+- Database di Supabase berisi data sungguhan. Jangan menjalankan perintah yang menghapus atau mengubah data tanpa persetujuan pengguna, dan jangan menjalankan `supabase db push` ke project ini (alasannya di [`docs/deploy.md`](docs/deploy.md)).
+- Perubahan tabel atau fungsi ditulis sebagai file migrasi baru, dan setiap tabel baru memakai Row Level Security.
+- Jangan menulis kata sandi akun dummy atau kunci rahasia di repo, issue, atau chat.
+
 ## Cara mengerjakan satu week
 
 - **Slide:**
   - Slide ada di `Weekly Task/weekN.pdf`. Isinya gambar, jadi baca halamannya secara visual. Week 12–14 berupa `Weekly Task/week12.html`, `week13.html`, dan `week14.html`.
   - Contoh di slide memakai aplikasi *PresidentKu*. Terapkan ke NAKESA, misalnya "Program" di slide = "Layanan" di NAKESA.
 - **Lokasi kode:**
-  - Week 1–7: aplikasi NAKESA di folder utama (`html/`, `js/`, `api/`, `app/`, `php/`).
+  - Aplikasi yang dipakai pengguna ada di folder utama (`html/`, `js/`, `api/`, `app/`, `php/`, `layanan/`) dan menyimpan data di Supabase (`app/Supabase/`, `supabase/migrations/`). Database ini juga dipakai aplikasi Nakesa Patient, jadi perubahan tabel atau fungsi bisa berpengaruh ke sana.
+  - Week 1–7: aplikasi yang sama dengan mode demo JSON (`SUPABASE_URL` kosong). Mode ini harus tetap jalan.
   - Week 9 ke atas: project Laravel 13 di `laravel/`, database MySQL XAMPP `nakesa` (user `root`, tanpa password).
   - Lanjutkan kode week sebelumnya, jangan membuat project baru.
 - **Analisis:** tulis di bagian bawah `Weekly Task/Weekly Task.md` dengan format yang sama seperti Week 1–9 (template ada di `Weekly Task/README.md`). Tambahkan juga baris week itu di tabel paling atas.

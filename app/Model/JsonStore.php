@@ -1,6 +1,6 @@
 <?php
 // CLASS JsonStore: satu "tabel" disimpan sebagai satu file JSON, misalnya data/akun-…/patients.json.
-// Ini pengganti database. Semua class lain membaca dan menulis data lewat class ini.
+// Dipakai di mode demo, tanpa database: semua class Model membaca dan menulis data lewat class ini.
 //
 // Di luar materi Week 1–6: membaca/menulis file (fopen, flock, rename) dan json_encode/json_decode.
 // - Menulis ke file sementara lalu rename(): kalau server mati di tengah penyimpanan, file lama tetap utuh.

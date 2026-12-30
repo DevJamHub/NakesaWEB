@@ -10,8 +10,12 @@
 //
 // File ini tidak menyentuh DOM, sehingga bisa diuji dengan Node: tests/laravel-api.test.mjs.
 
-/** Alamat REST API Laravel (php artisan serve). Semua endpoint ada di bawah /api. */
-export const API_BASE_URL = 'http://localhost:8000/api';
+/**
+ * Alamat REST API Laravel (php artisan serve, port 8000). Semua endpoint ada di bawah /api.
+ * Nama host mengikuti halaman yang dibuka, jadi tidak terpaku ke satu komputer.
+ */
+const { protocol = 'http:', hostname = 'localhost' } = globalThis.location ?? {};
+export const API_BASE_URL = `${protocol}//${hostname}:8000/api`;
 
 /** Kunci sessionStorage tempat token JWT disimpan (hilang saat tab browser ditutup). */
 export const SESSION_KEY = 'nakesa-laravel-jwt';

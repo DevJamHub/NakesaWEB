@@ -1,6 +1,7 @@
 <?php
-// CLASS User: satu akun nakes (data/users.json). Kata sandi hanya disimpan sebagai hash
-// (password_hash) dan tidak pernah dikirim ke browser.
+// CLASS User: satu akun nakes. Di mode demo (data/users.json) kata sandi hanya disimpan sebagai hash
+// (password_hash) dan tidak pernah dikirim ke browser. Di Supabase kata sandi diurus Supabase Auth,
+// jadi object ini hanya berisi id dan email.
 
 class User
 {
@@ -19,8 +20,8 @@ class User
         $this->fullName = $row['full_name'] ?? null;
         $this->profession = $row['profession'] ?? null;
         $this->avatarUrl = $row['avatar_url'] ?? null;
-        $this->passwordHash = $row['password_hash'];
-        $this->createdAt = $row['created_at'];
+        $this->passwordHash = $row['password_hash'] ?? '';
+        $this->createdAt = $row['created_at'] ?? '';
     }
 
     public function getId(): string
@@ -54,7 +55,7 @@ class User
         return password_verify($password, $this->passwordHash);
     }
 
-    /** Data yang boleh dilihat browser (sama dengan tabel profiles di database lama). */
+    /** Data yang boleh dilihat browser (bentuknya sama dengan tabel profiles di Supabase). */
     public function toProfile(): array
     {
         return [

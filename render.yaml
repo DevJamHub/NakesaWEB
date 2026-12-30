@@ -1,0 +1,19 @@
+# Blueprint Render (https://render.com/docs/blueprint-spec). Dashboard Render → New → Blueprint → pilih repo ini.
+# Nilai "sync: false" diisi sendiri di dashboard saat pertama kali memasang. Langkah lengkap: docs/deploy.md
+services:
+  - type: web
+    name: nakesa
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: checksPass
+    healthCheckPath: /api/health.php
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SUPABASE_URL
+        value: https://fmmudgdkyihbyxntutit.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false

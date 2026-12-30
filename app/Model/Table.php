@@ -1,12 +1,15 @@
 <?php
 // CLASS Table: satu tabel milik satu akun (misalnya pasien praktik Bidan Siti).
 // Membaca, menambah, mengubah, dan menghapus baris, sambil memeriksa isian sesuai aturan di app/schema.php.
-// Ini yang dulu dikerjakan Supabase (insert/update/delete + CHECK constraint).
+//
+// Class ini menyimpan data di file JSON (mode demo). Class turunannya, SupabaseTable, punya method yang sama
+// tetapi menyimpan data di Supabase. Controller cukup memakai query(), count(), insert(), update(), dan
+// delete(), tanpa perlu tahu data disimpan di mana (polymorphism, Week 6).
 
 class Table
 {
     private JsonStore $store;
-    private array $columns; // aturan per kolom dari SCHEMA
+    protected array $columns; // aturan per kolom dari SCHEMA
     private bool $timestamps;
     private ?string $unique;
     private array $fixed;   // kolom yang selalu diisi server, misalnya ['owner_id' => …]
@@ -14,10 +17,15 @@ class Table
     public function __construct(string $name, string $folder, array $fixed = [])
     {
         $this->store = new JsonStore($name, $folder);
+        $this->loadRules($name);
+        $this->fixed = $fixed;
+    }
+
+    protected function loadRules(string $name): void
+    {
         $this->columns = SCHEMA[$name]['columns'];
         $this->timestamps = SCHEMA[$name]['timestamps'];
         $this->unique = SCHEMA[$name]['unique'] ?? null;
-        $this->fixed = $fixed;
     }
 
     public function all(): array
@@ -35,7 +43,73 @@ class Table
         return null;
     }
 
-    /** Baris yang cocok dengan $filter (fungsi yang mengembalikan true/false). */
+    /**
+     * Baris yang memenuhi SEMUA syarat, sudah diurutkan. Setiap syarat: [kolom, operator, nilai].
+     * Operator: =  !=  <  <=  >  >=  in  not in  sama (sama tanpa membedakan huruf besar/kecil).
+     * Salah satu saja cukup: ['or', [syarat, syarat]].
+     *
+     *   query([['status', '=', 'baru'], ['booking_date', '>=', '2026-12-25']], [['booking_date', 'asc']], 100)
+     */
+    public function query(array $conditions = [], array $order = [], ?int $limit = null): array
+    {
+        $rows = $this->where(fn ($row) => $this->matches($row, $conditions));
+        if ($order) {
+            $rows = sortRows($rows, $order);
+        }
+        return $limit === null ? $rows : array_slice($rows, 0, $limit);
+    }
+
+    /** Jumlah baris yang memenuhi semua syarat. */
+    public function count(array $conditions = []): int
+    {
+        return count($this->query($conditions));
+    }
+
+    private function matches(array $row, array $conditions): bool
+    {
+        foreach ($conditions as $condition) {
+            if ($condition[0] === 'or') {
+                $ok = count(array_filter($condition[1], fn ($c) => $this->matches($row, [$c]))) > 0;
+            } else {
+                [$column, $operator, $value] = $condition;
+                $ok = $this->compare($column, $row[$column] ?? null, $operator, $value);
+            }
+            if (!$ok) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private function compare(string $column, mixed $actual, string $operator, mixed $value): bool
+    {
+        if ($operator === 'in') {
+            return in_array($actual, $value, true);
+        }
+        if ($operator === 'not in') {
+            return !in_array($actual, $value, true);
+        }
+        if ($actual === null || $value === null) {
+            return $operator === '=' ? $actual === $value : ($operator === '!=' && $actual !== $value);
+        }
+        if ($operator === 'sama') {
+            return mb_strtolower($actual) === mb_strtolower($value);
+        }
+        if (str_ends_with($column, '_at')) { // waktu lengkap: zona waktunya bisa berbeda, jadi dibandingkan sebagai angka
+            $actual = strtotime($actual);
+            $value = strtotime($value);
+        }
+        return match ($operator) {
+            '=' => $actual === $value,
+            '!=' => $actual !== $value,
+            '<' => $actual < $value,
+            '<=' => $actual <= $value,
+            '>' => $actual > $value,
+            '>=' => $actual >= $value,
+        };
+    }
+
+    /** Baris yang cocok dengan $filter (fungsi yang mengembalikan true/false). Hanya untuk mode JSON. */
     public function where(callable $filter): array
     {
         return array_values(array_filter($this->all(), $filter));

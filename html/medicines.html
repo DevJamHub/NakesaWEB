@@ -6,6 +6,8 @@
   <meta name="description" content="Database obat praktik NAKESA: stok, batch, dan kedaluwarsa.">
   <meta name="theme-color" content="#faf9f5">
   <title>Database Obat — NAKESA</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <script src="../js/theme.js"></script> <!-- light/dark before the page is drawn -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="../js/tailwind-setup.js"></script> <!-- shared Tailwind config + components -->
@@ -17,31 +19,27 @@
   <nav class="app-nav" id="app-nav" aria-label="Menu utama" hidden></nav>
 
   <main class="app-main" id="app-main" hidden>
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div class="page-head">
       <div>
-        <div class="mb-3 text-5xl leading-none" aria-hidden="true">💊</div>
-        <h1>Database Obat</h1>
-        <p class="mt-1 text-muted" id="summary">Stok, batch, dan tanggal kedaluwarsa semua obat praktik.</p>
+        <h1>Obat</h1>
+        <p id="summary">Stok, batch, dan tanggal kedaluwarsa.</p>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <a class="btn btn-ghost" href="prescriptions.html">📝 Resep</a>
-        <button type="button" class="btn btn-primary" id="add" hidden>＋ Tambah Obat</button>
+      <div class="page-actions">
+        <a class="btn btn-ghost" href="prescriptions.html"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#clipboard-list"></use></svg> Resep</a>
+        <button type="button" class="btn btn-primary" id="add" hidden><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#plus"></use></svg> Tambah obat</button>
       </div>
     </div>
 
     <!-- Warnings (tap one to show only those medicines) -->
     <div class="alert-tiles mb-5" id="alerts">
       <button type="button" class="alert-tile tone-red" data-alert="kedaluwarsa" aria-pressed="false">
-        <span class="alert-tile-icon" aria-hidden="true">🔴</span>
-        <span><strong id="count-expired">–</strong><small>obat ada yang sudah kedaluwarsa</small></span>
+        <strong id="count-expired">–</strong><small>obat ada yang sudah kedaluwarsa</small>
       </button>
       <button type="button" class="alert-tile tone-yellow" data-alert="akan_kedaluwarsa" aria-pressed="false">
-        <span class="alert-tile-icon" aria-hidden="true">🟡</span>
-        <span><strong id="count-soon">–</strong><small id="soon-label">obat akan kedaluwarsa</small></span>
+        <strong id="count-soon">–</strong><small id="soon-label">obat akan kedaluwarsa</small>
       </button>
       <button type="button" class="alert-tile tone-accent" data-alert="stok" aria-pressed="false">
-        <span class="alert-tile-icon" aria-hidden="true">📉</span>
-        <span><strong id="count-low">–</strong><small>obat stoknya menipis / habis</small></span>
+        <strong id="count-low">–</strong><small>obat stoknya menipis atau habis</small>
       </button>
     </div>
 
@@ -59,16 +57,16 @@
       </select>
       <select class="input" id="filter-expiry" aria-label="Filter kedaluwarsa">
         <option value="">Semua kedaluwarsa</option>
-        <option value="aman">🟢 Aman</option>
-        <option value="akan_kedaluwarsa">🟡 Akan kedaluwarsa</option>
-        <option value="kedaluwarsa">🔴 Kedaluwarsa</option>
+        <option value="aman">Aman</option>
+        <option value="akan_kedaluwarsa">Akan kedaluwarsa</option>
+        <option value="kedaluwarsa">Kedaluwarsa</option>
       </select>
     </div>
     <div class="mb-3 mt-3 flex flex-wrap items-center justify-between gap-2">
       <p class="text-sm text-muted" id="result-count"></p>
       <div class="flex flex-wrap items-center gap-2">
         <label class="choice"><input type="checkbox" id="show-inactive"><span>Tampilkan obat nonaktif</span></label>
-        <button type="button" class="chip" id="settings" hidden>⚙️ Peringatan kedaluwarsa</button>
+        <button type="button" class="chip" id="settings" hidden><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#settings"></use></svg> Peringatan kedaluwarsa</button>
       </div>
     </div>
 

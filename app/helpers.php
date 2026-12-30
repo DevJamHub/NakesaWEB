@@ -22,6 +22,25 @@ function uuid(): string
     return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
 }
 
+/** true kalau halaman dibuka lewat HTTPS, termasuk di balik proxy hosting (Render, Cloudflare). */
+function isHttps(): bool
+{
+    return APP_ENV === 'production'
+        || ($_SERVER['HTTPS'] ?? 'off') !== 'off'
+        || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
+
+/** Alamat website tanpa garis miring di akhir, misalnya "https://nakesa.onrender.com" (APP_URL di .env). */
+function siteUrl(): string
+{
+    if (APP_URL !== '') {
+        return APP_URL;
+    }
+    // Script ada di folder api/ atau php/, jadi folder proyek berada satu tingkat di atasnya (XAMPP bisa di subfolder).
+    $folder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/', 2)), '/');
+    return (isHttps() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $folder;
+}
+
 /** Teks dari query string (?nama=…), '' kalau tidak ada. */
 function query(string $name): string
 {

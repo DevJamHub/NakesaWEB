@@ -3,8 +3,6 @@
 
 export const IS_DEV = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
-const PROVIDER_NAMES = { google: 'Google', apple: 'Apple' };
-
 const BY_CODE = {
   invalid_credentials: 'Email atau kata sandi salah.',
   email_not_confirmed: 'Konfirmasi email Anda dulu sebelum masuk. Cek kotak masuk email Anda.',
@@ -16,11 +14,16 @@ const BY_CODE = {
   same_password: 'Kata sandi baru harus berbeda dari yang lama.',
   over_email_send_rate_limit: 'Terlalu banyak email terkirim. Tunggu sebentar lalu coba lagi.',
   over_request_rate_limit: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
-  provider_disabled: 'Cara masuk ini sedang tidak tersedia.',
+  email_address_not_authorized: 'Email konfirmasi belum bisa dikirim ke alamat ini. Coba lanjut dengan Google, atau hubungi pengelola NAKESA.',
+  provider_disabled: 'Cara masuk ini sedang tidak tersedia. Gunakan email dan kata sandi.',
+  patient_account: 'Akun ini terdaftar sebagai pasien. Masuk lewat aplikasi Nakesa Patient, atau daftar di sini dengan email lain.',
   signup_disabled: 'Pendaftaran akun baru sedang ditutup.',
   user_banned: 'Akun ini dinonaktifkan. Silakan hubungi admin.',
   flow_state_expired: 'Link sudah kedaluwarsa. Silakan coba lagi.',
   otp_expired: 'Link sudah kedaluwarsa. Silakan minta link baru.',
+  flow_state_not_found: 'Link sudah pernah dipakai atau kedaluwarsa. Silakan masuk.',
+  bad_code_verifier: 'Link ini dibuka di browser yang berbeda. Kalau Anda baru mendaftar, email Anda sudah terkonfirmasi: silakan masuk.',
+  server_unavailable: 'Server sedang tidak bisa dihubungi. Tunggu sebentar lalu coba lagi.',
   feature_unavailable: 'Fitur ini belum tersedia.',
 };
 
@@ -32,9 +35,6 @@ export function friendlyError(error, context = 'general') {
 
   if (error instanceof TypeError || !navigator.onLine) {
     return 'Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.';
-  }
-  if (error?.code === 'provider_disabled' && PROVIDER_NAMES[error.provider]) {
-    return `Masuk dengan ${PROVIDER_NAMES[error.provider]} belum diaktifkan. Silakan gunakan cara masuk lain.`;
   }
   if (error?.code && BY_CODE[error.code]) return BY_CODE[error.code];
   if (error?.userMessage) return error.userMessage;

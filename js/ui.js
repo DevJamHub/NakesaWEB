@@ -1,6 +1,6 @@
 // Small DOM helpers shared by all auth pages.
-import { AUTH_PROVIDERS, PAGES, PASSWORD_RESET } from './config.js';
-import { getSession, signInWithOAuth } from './auth.js';
+import { PAGES } from './config.js';
+import { authStatus, getSession, signInWithGoogle } from './auth.js';
 import { friendlyError } from './errors.js';
 
 /* ---------- Loading state ---------- */
@@ -83,49 +83,43 @@ export function initPasswordToggles() {
   });
 }
 
-/* ---------- Provider visibility ---------- */
-
-/** Hide Google / Apple / Email sections and the password-reset link that are switched off in config.js. */
-export function applyProviderConfig() {
-  const oauthOn = AUTH_PROVIDERS.google || AUTH_PROVIDERS.apple;
-  document.querySelectorAll('[data-provider]').forEach((el) => {
-    el.hidden = !AUTH_PROVIDERS[el.dataset.provider];
-  });
-  document.querySelectorAll('[data-requires="oauth"]').forEach((el) => (el.hidden = !oauthOn));
-  document.querySelectorAll('[data-requires="both"]').forEach((el) => (el.hidden = !(oauthOn && AUTH_PROVIDERS.email)));
-  document.querySelectorAll('[data-requires="reset"]').forEach((el) => (el.hidden = !PASSWORD_RESET));
-}
+/* ---------- Cara masuk yang tersedia ---------- */
 
 /**
- * Attach click handlers to the Google / Apple buttons.
- * `alertBox` receives any error; `lockWhileBusy` are other buttons to disable meanwhile.
+ * Tombol Google dan link "Lupa kata sandi" tersembunyi dulu (atribut hidden + data-requires di HTML), lalu
+ * dimunculkan kalau server mendukungnya. Mode demo tanpa Supabase hanya punya email + kata sandi.
  */
-export function initOAuthButtons(alertBox, lockWhileBusy = []) {
-  const buttons = [...document.querySelectorAll('[data-oauth]')];
-  buttons.forEach((button) => {
-    button.addEventListener('click', async () => {
-      if (button.disabled) return;
-      clearAlert(alertBox);
-      const others = [...buttons, ...lockWhileBusy].filter((b) => b !== button);
-      others.forEach((b) => (b.disabled = true));
-      setLoading(button, true, 'Sedang masuk…');
-      try {
-        await signInWithOAuth(button.dataset.oauth);
-        // Success: the browser is navigating to Google/Apple — keep the loading state.
-      } catch (error) {
-        showAlert(alertBox, friendlyError(error, 'oauth'));
-        setLoading(button, false);
-        others.forEach((b) => (b.disabled = false));
-      }
-    });
+export async function showSignInOptions() {
+  const { options } = await authStatus().catch(() => ({ options: {} }));
+  const available = { google: options?.google, reset: options?.password_reset };
+  document.querySelectorAll('[data-requires]').forEach((el) => (el.hidden = !available[el.dataset.requires]));
+}
+
+/** Tombol "Lanjut dengan Google". `lockWhileBusy`: tombol lain yang ikut dikunci selama berpindah halaman. */
+export function initGoogleButton(lockWhileBusy = []) {
+  const button = document.querySelector('[data-google]');
+  button?.addEventListener('click', () => {
+    lockWhileBusy.forEach((b) => (b.disabled = true));
+    setLoading(button, true, 'Membuka Google…');
+    signInWithGoogle();
+  });
+  // Kembali dengan tombol "Back" browser: halaman lama muncul lagi dalam keadaan tombol terkunci.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !button?.disabled) return;
+    setLoading(button, false);
+    lockWhileBusy.forEach((b) => (b.disabled = false));
   });
 }
 
 /* ---------- Page guards ---------- */
 
 /** For login / sign-up pages: signed-in users go straight to the app. */
-export async function redirectIfSignedIn() {
-  if (await getSession()) window.location.replace(PAGES.dashboard);
+export async function redirectIfSignedIn(alertBox) {
+  try {
+    if (await getSession()) window.location.replace(PAGES.dashboard);
+  } catch (error) {
+    if (alertBox) showAlert(alertBox, friendlyError(error, 'session'));
+  }
 }
 
 /** For private pages: signed-out users go to the login page. Returns the session. */

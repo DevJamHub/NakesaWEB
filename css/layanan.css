@@ -7,14 +7,12 @@
 }
 .skip-link:focus { top: 12px; }
 
-/* Aksesibilitas: di latar --soft (bagian Cara booking dan footer), abu-abu bawaan hanya berkontras 4,3:1.
-   Di halaman ini dibuat sedikit lebih gelap supaya memenuhi WCAG AA (minimal 4,5:1). Mode gelap sudah cukup. */
-:root:not([data-theme='dark']) .section-soft,
-:root:not([data-theme='dark']) .site-footer { --muted: #62615b; }
+/* Aksesibilitas: teks abu-abu --muted berkontras minimal 4,5:1 (WCAG AA) di latar --canvas, --soft, dan --surface,
+   di mode terang maupun gelap. Kalau warnanya diganti di css/index.css, periksa lagi kontrasnya. */
 
 .layanan-hero { padding: 48px 0 8px; }
-.layanan-hero h1 { font: 500 clamp(2.2rem, 4.6vw, 3.4rem)/1.08 var(--serif); letter-spacing: -0.025em; }
-.layanan-hero .lead { max-width: 640px; margin-top: 14px; color: var(--muted); font-size: 1.08rem; }
+.layanan-hero h1 { font-weight: 800; font-size: clamp(2.1rem, 4.4vw, 3.2rem); line-height: 1.08; letter-spacing: -0.032em; }
+.layanan-hero .lead { max-width: 640px; margin-top: 14px; font-size: 1.08rem; }
 
 .breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; font-size: 0.9rem; color: var(--muted); }
 .breadcrumb li + li::before { content: '›'; margin-right: 6px; }
@@ -23,7 +21,7 @@
 .layanan-section { padding-top: 40px; }
 .layanan-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .layanan-count { color: var(--body); background: var(--raised); } /* kontras teks cukup (WCAG AA) di mode terang dan gelap */
-.layanan-heading h2 { font: 500 clamp(1.6rem, 3vw, 2.1rem)/1.15 var(--serif); }
+.layanan-heading h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
 
 .layanan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .layanan-grid > li { display: flex; }
@@ -40,15 +38,27 @@
 .layanan-img-kosong { display: grid; place-items: center; color: var(--muted); font-size: 0.9rem; }
 
 .layanan-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 18px 20px 20px; }
-.layanan-body h3 { font: 600 1.25rem/1.25 var(--serif); }
+.layanan-body h3 { font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
 .layanan-desc { color: var(--muted); font-size: 0.95rem; }
 .layanan-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: auto 0 0; padding-top: 12px; }
 .layanan-meta div { padding: 8px 12px; border-radius: 10px; background: var(--soft); }
-.layanan-meta dt { color: var(--body); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.layanan-meta dt { color: var(--muted); font-size: 0.85rem; }
 .layanan-meta dd { margin: 0; color: var(--ink); font-weight: 600; }
 
 .layanan-status[hidden] { display: none; }
 .layanan-status { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--raised); }
+
+/* Daftar harga per profesi, seperti papan tarif di ruang tunggu. */
+.harga-grid { columns: 2; column-gap: 32px; }
+.harga-grid:empty { display: none; }
+.harga-profesi { break-inside: avoid; margin-bottom: 32px; }
+.section .harga-profesi h3 { margin-bottom: 10px; font-size: 1.15rem; }
+.harga-tabel { width: 100%; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 12px; border-spacing: 0; background: var(--surface); }
+.harga-tabel th, .harga-tabel td { padding: 12px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.harga-tabel tr:first-child > * { border-top: 0; }
+.harga-tabel th { padding-left: 16px; color: var(--ink); font-weight: 600; }
+.harga-durasi { width: 1%; padding-inline: 12px !important; color: var(--muted); font-size: 0.93rem; white-space: nowrap; }
+.harga-nilai { width: 1%; padding-right: 16px !important; color: var(--ink); font-weight: 600; text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Kerangka saat memuat: ukurannya sama dengan kartu asli. */
 .layanan-skeleton { flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
@@ -59,7 +69,14 @@
 
 .steps-card h3 { color: var(--ink); font-size: 1rem; font-weight: 600; }
 
-@media (max-width: 960px) { .layanan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .layanan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .harga-grid { columns: 1; } }
+@media (max-width: 480px) { /* HP: durasi pindah ke bawah nama layanan */
+  .harga-tabel tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; padding: 11px 16px; border-top: 1px solid var(--line); }
+  .harga-tabel tr:first-child { border-top: 0; }
+  .harga-tabel tbody { display: block; }
+  .harga-tabel th, .harga-tabel td { width: auto; padding: 0 !important; border: 0; }
+  .harga-durasi { grid-row: 2; }
+}
 @media (max-width: 620px) {
   .layanan-grid { grid-template-columns: 1fr; }
   .layanan-hero { padding-top: 32px; }

@@ -1,5 +1,5 @@
-import { applyProviderConfig, initOAuthButtons, redirectIfSignedIn } from '../ui.js';
+import { initGoogleButton, redirectIfSignedIn, showSignInOptions } from '../ui.js';
 
-redirectIfSignedIn();
-applyProviderConfig();
-initOAuthButtons(document.getElementById('alert'));
+redirectIfSignedIn(document.getElementById('alert'));
+showSignInOptions();
+initGoogleButton();

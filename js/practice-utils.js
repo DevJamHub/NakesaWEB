@@ -11,6 +11,7 @@ export const BOOKING_STATUS = {
   dikonfirmasi: { label: 'Dikonfirmasi', tone: 'green' },
   selesai: { label: 'Selesai', tone: 'blue' },
   batal: { label: 'Batal', tone: 'gray' },
+  ditolak: { label: 'Ditolak', tone: 'red' },
 };
 
 /* ---------- Medicines ---------- */
@@ -22,16 +23,16 @@ export const STOCK_STATUS = {
 };
 
 export const EXPIRY_STATUS = {
-  aman: { label: 'Aman', icon: '🟢', tone: 'green' },
-  akan_kedaluwarsa: { label: 'Akan kedaluwarsa', icon: '🟡', tone: 'orange' },
-  kedaluwarsa: { label: 'Kedaluwarsa', icon: '🔴', tone: 'red' },
+  aman: { label: 'Aman', tone: 'green' },
+  akan_kedaluwarsa: { label: 'Akan kedaluwarsa', tone: 'orange' },
+  kedaluwarsa: { label: 'Kedaluwarsa', tone: 'red' },
 };
 
 /** Expiry status of a whole medicine: "kedaluwarsa" means one of its batches is. */
 export const medicineExpiry = (status) =>
   (status === 'kedaluwarsa' ? { ...EXPIRY_STATUS.kedaluwarsa, label: 'Ada stok kedaluwarsa' } : EXPIRY_STATUS[status]);
 
-// Golongan obat (logo on the packaging) and medical devices.
+// Golongan obat dan alat kesehatan. Tandanya di layar sama dengan tanda di kemasan (lihat drugMark).
 export const DRUG_CLASS = {
   bebas: { label: 'Obat bebas', tone: 'green' },
   bebas_terbatas: { label: 'Obat bebas terbatas', tone: 'blue' },
@@ -40,13 +41,20 @@ export const DRUG_CLASS = {
   alkes: { label: 'Alat kesehatan', tone: 'gray' },
 };
 
+/** Lingkaran tanda golongan obat seperti di kemasan: hijau, biru, atau merah dengan huruf K. */
+export function drugMark(drugClass) {
+  if (!drugClass || drugClass === 'alkes') return '';
+  const letter = { keras: 'K', narkotika_psikotropika: '+' }[drugClass] ?? '';
+  return `<span class="drug-mark is-${drugClass}" role="img" aria-label="${DRUG_CLASS[drugClass].label}" title="${DRUG_CLASS[drugClass].label}">${letter}</span>`;
+}
+
 export const MOVEMENT_TYPE = {
-  masuk: { label: 'Stok masuk', icon: '📥', tone: 'green' },
-  keluar: { label: 'Stok keluar', icon: '📤', tone: 'blue' },
-  koreksi: { label: 'Koreksi stok', icon: '⚖️', tone: 'gray' },
-  resep: { label: 'Resep', icon: '📝', tone: 'purple' },
-  kedaluwarsa: { label: 'Kedaluwarsa', icon: '⌛', tone: 'red' },
-  rusak: { label: 'Rusak', icon: '💔', tone: 'red' },
+  masuk: { label: 'Stok masuk', icon: 'package-plus', tone: 'green' },
+  keluar: { label: 'Stok keluar', icon: 'package-minus', tone: 'blue' },
+  koreksi: { label: 'Koreksi stok', icon: 'scale', tone: 'gray' },
+  resep: { label: 'Resep', icon: 'clipboard-list', tone: 'purple' },
+  kedaluwarsa: { label: 'Kedaluwarsa', icon: 'hourglass', tone: 'red' },
+  rusak: { label: 'Rusak', icon: 'triangle-alert', tone: 'red' },
 };
 
 /** A medicine from medicine_inventory that needs a look (low stock or expiry). */

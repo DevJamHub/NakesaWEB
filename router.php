@@ -7,8 +7,10 @@
 // karena berisi hash kata sandi dan data pasien. File lain dilayani seperti biasa.
 // Week 14: folder laravel/ (berisi .env dengan APP_KEY, JWT_SECRET, dan password database) dan file/folder
 // berawalan titik (.git, .env) juga tidak boleh dibuka; Laravel punya server sendiri di port 8000.
-$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
-if (preg_match('#(^|/)(app|data|laravel)(/|$)#', $path) || preg_match('#(^|/)\.#', $path)) {
+// Setelah memakai Supabase: rancangan database (supabase/) dan file konfigurasi server juga ditutup.
+$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
+if (preg_match('#(^|/)(app|data|laravel|supabase|docker|tests|docs)(/|$)#i', $path) || preg_match('#(^|/)\.#', $path)
+    || preg_match('#\.(md|sql|sh|ya?ml|lock|log|ini|conf)$|/(Dockerfile|router\.php)$#i', $path)) {
     http_response_code(404);
     echo 'Halaman tidak ditemukan.';
     return true;

@@ -1,10 +1,11 @@
 // Unit tests for js/practice-utils.js — run with: node --test "tests/**/*.test.mjs"
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { todayISO } from '../js/format.js';
 import {
   BOOKING_STATUS, DRUG_CLASS, EXPIRY_STATUS, MOVEMENT_TYPE, STOCK_STATUS,
-  batchExpiry, bookingLink, medicineDetail, medicineExpiry, needsAttention,
+  batchExpiry, bookingLink, drugMark, medicineDetail, medicineExpiry, needsAttention,
 } from '../js/practice-utils.js';
 
 describe('batchExpiry', () => {
@@ -86,7 +87,7 @@ describe('status labels', () => {
   });
 
   it('cover every booking status in the database', () => {
-    assert.deepEqual(Object.keys(BOOKING_STATUS), ['baru', 'dikonfirmasi', 'selesai', 'batal']);
+    assert.deepEqual(Object.keys(BOOKING_STATUS), ['baru', 'dikonfirmasi', 'selesai', 'batal', 'ditolak']);
   });
 
   it('give every status a label and a colour', () => {
@@ -105,5 +106,38 @@ describe('bookingLink', () => {
     } finally {
       delete globalThis.window;
     }
+  });
+});
+
+describe('drugMark: tanda golongan obat seperti di kemasan', () => {
+  it('memberi huruf K untuk obat keras, dan nama golongannya untuk pembaca layar', () => {
+    assert.match(drugMark('keras'), />K<\/span>$/);
+    assert.match(drugMark('keras'), /aria-label="Obat keras"/);
+    assert.match(drugMark('bebas'), /class="drug-mark is-bebas"/);
+  });
+
+  it('kosong untuk alat kesehatan dan obat tanpa golongan', () => {
+    assert.equal(drugMark('alkes'), '');
+    assert.equal(drugMark(null), '');
+  });
+});
+
+describe('ikon: setiap nama yang dipakai ada di img/icons.svg', () => {
+  const sprite = new Set([...readFileSync(new URL('../img/icons.svg', import.meta.url), 'utf8').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]));
+  const files = ['html', 'js', 'js/pages', 'layanan', 'php', 'php/View'].flatMap((folder) => readdirSync(new URL(`../${folder}/`, import.meta.url))
+    .filter((name) => /\.(html|js|php)$/.test(name)).map((name) => `${folder}/${name}`));
+
+  it('di semua halaman, js, dan php', () => {
+    const missing = [];
+    for (const file of files) {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+      const used = [
+        ...source.matchAll(/icons\.svg#([a-z0-9-]+)/g),
+        ...source.matchAll(/\bicon\('([a-z0-9-]+)'/g),
+        ...source.matchAll(/\bicon: '([a-z0-9-]+)'/g),
+      ].map((m) => m[1]);
+      for (const name of used) if (!sprite.has(name)) missing.push(`${file}: ${name}`);
+    }
+    assert.deepEqual(missing, []);
   });
 });

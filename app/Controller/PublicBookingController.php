@@ -27,4 +27,10 @@ class PublicBookingController
     {
         return ['id' => $this->practices->book($slug, $input)];
     }
+
+    /** Kisaran harga layanan semua praktik yang tampil di Nakesa Patient, untuk halaman publik /layanan/. */
+    public function servicePrices(): array
+    {
+        return ['data' => $this->practices->servicePrices()];
+    }
 }

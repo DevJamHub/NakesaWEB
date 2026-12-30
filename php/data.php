@@ -54,6 +54,7 @@ $samplePractice = [
     'practitioner' => 'Siti Aminah',
     'profession' => 'bidan',
     'specialty' => null,
+    'sip_number' => 'CONTOH/0001/SIPB/2026',
     'address' => 'Jl. Melati No. 12, Sleman',
     'phone' => null, // contoh tidak punya nomor WhatsApp (supaya tidak mengirim pesan ke nomor orang lain)
     'is_open' => true,

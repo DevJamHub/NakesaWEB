@@ -22,5 +22,41 @@
         "created_at": "hari 08:20",
         "updated_at": "hari 08:20",
         "completed_at": null
+    },
+    {
+        "id": "e1e437b7-f735-4fe6-88d1-80113e940bb4",
+        "practice_id": "b724d465-85f3-4e44-a856-547819295190",
+        "patient_id": "3f41884d-1e6c-47c3-bdf7-d7d9933b815f",
+        "patient_name": "Dian Permata",
+        "booking_id": null,
+        "status": "draft",
+        "notes": null,
+        "created_at": "hari 09:30",
+        "updated_at": "hari 09:30",
+        "completed_at": null
+    },
+    {
+        "id": "1579da0a-61b2-480c-95d8-5e8d00460d69",
+        "practice_id": "b724d465-85f3-4e44-a856-547819295190",
+        "patient_id": "88528b08-90b0-4c7d-85f5-9527390236b1",
+        "patient_name": "Lina Marlina",
+        "booking_id": null,
+        "status": "selesai",
+        "notes": null,
+        "created_at": "hari-1 17:10",
+        "updated_at": "hari-1 17:10",
+        "completed_at": "hari-1 17:10"
+    },
+    {
+        "id": "c6b789ef-8136-4acc-bf88-af5933736dcc",
+        "practice_id": "b724d465-85f3-4e44-a856-547819295190",
+        "patient_id": "76697b6a-f21e-44b8-8c71-ca1022457318",
+        "patient_name": "Putri Ayu",
+        "booking_id": null,
+        "status": "selesai",
+        "notes": null,
+        "created_at": "hari-2 09:20",
+        "updated_at": "hari-2 09:20",
+        "completed_at": "hari-2 09:20"
     }
 ]
